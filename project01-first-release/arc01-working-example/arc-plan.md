@@ -1,6 +1,6 @@
 # Arc01 · A working example on releasable dependencies
 
-**Next, pending implementation approval.** The [project](../project-plan.md) needs one example that readers can build from clean source and trust musically. Start with the existing lock so a folder migration cannot mask a musical change. Finish with a registry-only graph and the same lesson. [Ledger](ledger.md) · [Assessment](../artifacts/assessment.md)
+**Active under the project-wide Autonomous authorization of 2026.12.30.** The [project](../project-plan.md) needs one example that readers can build from clean source and trust musically. Start with the existing lock so a folder migration cannot mask a musical change. Finish with a registry-only graph and the same lesson. [Ledger](ledger.md) · [Assessment](../artifacts/assessment.md)
 
 ## Sequence
 
@@ -10,7 +10,7 @@
 
 ## Proposed Fermata API
 
-Duncan asked to address the compiler first. The following is a proposal tested in temporary copies. No released Fermata version provides these entry points yet. The first plugin slice remains unissued.
+Historical proposal and prototype context follow. Fermata 0.3.1 now provides the approved additive APIs and matching CLI flags. Slice01 is issued under the current project authorization; Slice02 will adopt the released API shown below after the layout migration.
 
 ```rust
 let score = fermata::parse(source)?;
@@ -39,3 +39,5 @@ CDC reviews each returned diff with its executable evidence. An independent revi
 
 - v1.1 · 2026-12-30 · Recorded an isolated upstream API rehearsal and the import consequence for Slice02. All acceptance rows remain open.
 - v1.0 · 2026-12-30 · Isolated the Cargo migration from the Fermata default-key decision and the registry readiness of Verovioxide.
+
+- v1.2 · 2026-12-30 · Activated whole-arc execution, issued Slice01, and recorded released Fermata 0.3.1 as the API adoption input. Historical prototype observations remain unaccepted provenance, not current release evidence.

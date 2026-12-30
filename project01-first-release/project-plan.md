@@ -1,7 +1,7 @@
 ---
 project: project01-first-release
-status: planned
-depends-on: ["Fermata registry release preserving author key intent", "Verovioxide 0.4 registry stack for final qualification"]
+status: active
+depends-on: ["Fermata 0.3.1 registry release", "Verovioxide 0.4.0 registry stack for final qualification"]
 blocks: ["mdbook-fermata first public release"]
 related: ["music-comp/fermata", "music-comp/verovioxide", "Open Tone Harmony"]
 ---
@@ -14,7 +14,17 @@ An author writes one standalone `fermata` fence. A reader sees the engraved page
 
 Read the [assessment and design](artifacts/assessment.md) for the tested combinations, first-release contract and risks. It preserves the evidence behind choices affecting several arcs. [Original OTH audit](artifacts/audit/README.md) is a verbatim historical snapshot from `bf2e2bd`, including both upstream patches. Its old paths and claims belong to that revision.
 
-## Scope and decisions
+## Current execution authority
+
+Duncan authorized whole-project Autonomous Mode on 2026.12.30: “Okay, back to mdbook-fermata ... :-D Let's update Project01 to use the newly released Fermata 0.3.1 and get started. Same Autonomous Mode setup, with you overseeing CDC and CC. Prepare 0.1.0 for release and pause before publishing.” This supersedes the earlier planning-only hold below. Deliver all three arcs through independently checked local 0.1.0 readiness, then pause. No push, merge, publication, other-repository mutation or hosted CI is authorized; P07 stays behind separate approval.
+
+Current source is clean dedicated branch `project01-first-release` at bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3. Existing orphan planning worktree began at 4ce9d94. CDC is sole planning/index writer and independent implementation reviewer. CC is sole source writer through Arcs01–02; primary oversight owns Arc03 source/package/CI/release work and final composition. Serialize source handoffs and check exact candidate/archive inputs; use separate scratch/target homes under `/private/tmp/mdbook-fermata-01.nh8iSvu0/`, CDC under `cdc/`.
+
+Approved requested role settings carried forward from Duncan: CDC OpenAI Sol 6.1 High, CC OpenAI Luna 6 High, primary Sofie oversight. Backend identity is unverified. Two-contributor arrangement with independent primary oversight of CDC-authored higher-scale planning. No CRC or new agent. Routine assignments/reviews proceed directly CDC↔CC with primary oversight informed. Required independent review, named commits with both trailers and CDC retrospectives apply at every closing scale. No repeated Duncan approval for routine sequencing.
+
+First issue remains the scoped Cargo-layout migration on the old lock. Then adopt released Fermata 0.3.1 with ExplicitOnly and released Verovioxide 0.4.0, retaining the original no-key assertion and all planned fidelity, reliability, native, accessibility and package checks. Published availability does not itself qualify their composition.
+
+## Historical scope and decisions
 
 - Current authority covers assessment, local planning and a copy of the audit. The source checkout is unchanged at `bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3`. Future source work awaits Duncan's go-ahead. No upstream edits, merge, push, tag, release or publication is authorized here.
 - Duncan confirmed **0.1.0** for the first plugin release. The private PoC still declares 0.0.1. Address the [upstream Fermata key policy](arc01-working-example/arc-plan.md#proposed-fermata-api) first. The API design and supported platforms remain proposed. Use mdBook and mdbook-epub 0.5.4 as the first verified host pair. Document only tested combinations.
@@ -24,11 +34,11 @@ Read the [assessment and design](artifacts/assessment.md) for the tested combina
 
 | Arc | Usable result and destination | Prerequisites and status |
 |---|---|---|
-| [01 · Working example](arc01-working-example/arc-plan.md) | One Cargo-native demo in the source repository, then faithful output on registry dependencies | Next. Layout can proceed on the current lock. Key semantics and a published 0.4 stack gate the dependency switch. |
+| [01 · Working example](arc01-working-example/arc-plan.md) | One Cargo-native demo in the source repository, then faithful output on registry dependencies | Active Slice01 on the current lock. Released Fermata 0.3.1 supplies the additive policy; qualify the published 0.4.0 stack in the subsequent slice. |
 | 02 · Reliable books | A book author can rebuild, edit and publish without broken references, stale audio or partial media. Implement in the plugin, its tests and usage docs. | Planned. Work from the first demo and accepted musical contract. Sequence fence/protocol behavior and empty-score rejection, owned media and recovery, then multi-format book tests and accessibility. |
 | 03 · Installable release | A stranger installs the packaged binary, builds an unrelated book and verifies the release. Deliver the manifest, CI, docs, changelog and approved public artifacts. | Planned. Use accepted Arc01 and Arc02 together. Sequence package and installed-consumer checks, then exact-commit CI and separately approved publication. |
 
-Plan later arcs in detail after reviewing the preceding result. The **first usable increment** is the two-command example on the present dependency graph. It can land independently of the upstream release. No slice is closed.
+Plan later arcs in detail after reviewing the preceding result. The **first usable increment** is the two-command example on the present dependency graph. It can land independently of the upstream release. No slice is closed at the execution-opening cutoff.
 
 ## Later delivery checks
 
@@ -41,9 +51,11 @@ The [project ledger](ledger.md) governs acceptance. Reproduce the complete path 
 
 ## Workflow and authority
 
-Default CDC + CC. Sofie is planning with Duncan. No implementer has been assigned and Autonomous Mode is inactive. A future CC works on a dedicated non-default source branch and returns its exact diff, commands and row evidence through Duncan. CDC reviews actual artifacts and independently reruns checks in `cdc-verification.md`. If CDC implements a change it needs another reviewer. Reconcile child ledgers and reproduce composition at each parent close, with independent review and Duncan's project acceptance. Surface contract or scope changes to Duncan before acting. Preserve each issued prompt and all failed and successful evidence needed for review.
+Historical planning-only workflow at initial creation: CDC + CC, with no implementer assigned and Autonomous Mode inactive. The current whole-project authorization and actual assignments above supersede that initial hold. A future CC works on a dedicated non-default source branch and returns its exact diff, commands and row evidence through Duncan. CDC reviews actual artifacts and independently reruns checks in `cdc-verification.md`. If CDC implements a change it needs another reviewer. Reconcile child ledgers and reproduce composition at each parent close, with independent review and Duncan's project acceptance. Surface contract or scope changes to Duncan before acting. Preserve each issued prompt and all failed and successful evidence needed for review.
 
 ## Version history
 
 - v1.1 · 2026-12-30 · Duncan selected 0.1.0 and requested an upstream policy proposal before plugin work. No source change or publication authorized.
 - v1.0 · 2026-12-30 · Initial roadmap grounded in the unreleased PoC, four dependency combinations and a temporary Cargo example rehearsal. Planning and archival copy only.
+
+- v1.2 · 2026-12-30 · Duncan authorized all three arcs in Autonomous Mode through local 0.1.0 readiness. Source branch and role/writer boundaries recorded; published Fermata 0.3.1 and Verovioxide 0.4.0 replace unresolved release inputs, subject to actual composition checks. Slice01 issued on the original lock. P07 remains post-approval.

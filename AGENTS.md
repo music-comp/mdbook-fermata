@@ -6,7 +6,7 @@ Start with [Project01](project01-first-release/project-plan.md) and its [ledger]
 
 Use `projectNN-<slug>/arcNN-<slug>/sliceNN-<slug>/`, the corresponding scale plan and a sibling `ledger.md`. Store durable new slice evidence under the owning slice's `artifacts/` when needed. Project01 keeps its inherited OTH audit at `artifacts/audit/` by Duncan's choice. Historical patches describe earlier upstream revisions. Do not apply them as current instructions.
 
-Keep examples, product code, user docs and CI on the source side. No source assignment is active at project creation. Preserve other changes. Stage and commit named paths only. Every assistant commit on either branch includes both trailers after a blank line.
+Keep examples, product code, user docs and CI on the source side. No source assignment was active at project creation. Duncan activated whole-project Autonomous execution on 2026.12.30 through local 0.1.0 readiness; current source assignments and writer boundaries are in the project and slice plans. P07 remains post-approval. Preserve other changes. Stage and commit named paths only. Every assistant commit on either branch includes both trailers after a blank line.
 
 ```text
 Co-authored-by: Codex <noreply@openai.com>
