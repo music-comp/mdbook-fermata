@@ -2,7 +2,7 @@
 title = "Open Tone Harmony • Engraving study"
 language = "en"
 [preprocessor.fermata]
-command = "mdbook-fermata"
+command = "cargo run --quiet --locked --bin mdbook-fermata --"
 [output.html]
 [output.epub]
 epub-version = 3

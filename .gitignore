@@ -28,3 +28,9 @@ rustc-ice-*.txt
 /example/src/fermata-media/
 /example/src/figures/
 /.tools/
+
+# Planning worktree and generated engraving example outputs
+/.worktrees/
+/examples/engraving/book/
+/examples/engraving/src/figures/
+/examples/engraving/src/fermata-media/

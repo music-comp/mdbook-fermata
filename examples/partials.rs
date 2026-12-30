@@ -7,8 +7,8 @@ fn cents(n: i32) -> f64 {
 }
 
 fn main() -> Result<()> {
-    let dir = Path::new("example/src/figures");
-    fs::create_dir_all(dir)?;
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/engraving/src/figures");
+    fs::create_dir_all(&dir)?;
     let path = dir.join("partials.svg");
     let canvas = SVGBackend::new(&path, (960, 480)).into_drawing_area();
     canvas.fill(&WHITE)?;

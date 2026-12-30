@@ -206,7 +206,7 @@ fn fourths_in_time_and_together() -> Result<()> {
     use midly::{MidiMessage, TrackEventKind};
     let dir = tempfile::tempdir()?;
     let path = Path::new("lesson/index.md");
-    let lesson = include_str!("../example/src/lesson/README.md");
+    let lesson = include_str!("../examples/engraving/src/lesson/README.md");
     let html = replace(lesson, path, |s, a| engrave(s, a, dir.path(), path, "html"))?;
     let epub = replace(lesson, path, |s, a| engrave(s, a, dir.path(), path, "epub"))?;
     assert!(

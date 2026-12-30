@@ -21,23 +21,26 @@ Use the explicit `(time 4 4)` and `(clef :treble)` forms. With the tested Fermat
 
 ## Build locally
 
-The local trial has mdBook and mdbook-epub 0.5.4 in the ignored `.tools/bin` directory. On another machine, install those tools first. Use a current Rust toolchain, CMake and a C++ compiler. The first build downloads and builds dependencies.
+Install mdBook and mdbook-epub 0.5.4. Use a current Rust toolchain, CMake and a C++ compiler. The first build downloads and builds dependencies.
 
 ```sh
 cargo install --root "$PWD/.tools" --locked --version 0.5.4 mdbook
 cargo install --root "$PWD/.tools" --locked --version 0.5.4 mdbook-epub
 ```
 
-For a listening copy, install FluidSynth and set `FERMATA_SOUNDFONT` to a local SoundFont. This example uses the file available on the original Mac. Leave the variable unset to omit the audio player. The HTML still offers both downloads.
+From the repository root, put the installed tools on PATH and run the chart and book in order. The book invokes this checkout through Cargo and does not require an installed plugin.
 
 ```sh
-export FERMATA_SOUNDFONT="/opt/homebrew/share/fluid-synth/sf2/VintageDreamsWaves-v2.sf2"
-./build-example.sh
+export PATH="$PWD/.tools/bin:$PATH"
+cargo run --locked --example partials
+mdbook build examples/engraving
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-Open [the first example](example/book/html/index.html), [the D⟨4⟩ lesson](example/book/html/lesson/index.html) or [the plot](example/book/html/partials.html). The EPUB is in `example/book/epub/`. No SoundFont is distributed. The preview uses a synthesizer timbre. Choose a reference instrument and confirm its redistribution terms before publishing audio.
+For a listening copy, install FluidSynth and set `FERMATA_SOUNDFONT` to the path of a local SoundFont before building. Leave it unset to omit the audio player. The HTML still offers both downloads.
+
+Open [the first example](examples/engraving/book/html/index.html), [the D⟨4⟩ lesson](examples/engraving/book/html/lesson/index.html) or [the plot](examples/engraving/book/html/partials.html). The EPUB is in `examples/engraving/book/epub/`. No SoundFont is distributed. The preview uses a synthesizer timbre. Choose a reference instrument and confirm its redistribution terms before publishing audio.
 
 ## How the book build works
 
@@ -67,4 +70,4 @@ Keep the source Markdown in version control and ignore the generated `src/fermat
 - Try accidentals, tied voices, rests, multiple instruments, long examples and repeated figures. Check score spelling, event timing and layout across page breaks. Stress-test nested Markdown and live preview.
 - Try a real EPUB reader, a phone, keyboard controls and the book's dark theme. Decide how EPUB readers should reach the downloads once a stable public base URL exists.
 - Agree on engraving width, score numbering, reference timbre and audio size. Use a pinned font for publication plots. The trial looks up Helvetica locally.
-- Keep the Fermata Git revision pinned until a tested release is available. See [library findings and figure choices](audit/README.md).
+- Check the resolved library versions and score output when changing dependencies. The historical audit is preserved on the planning branch.
