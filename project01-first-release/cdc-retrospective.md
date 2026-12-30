@@ -10,3 +10,5 @@ All local child retrospectives are complete. The project remains locally ready, 
 
 
 Post-acceptance disposition, 2026.12.30: Duncan accepted Project01 and requested closeout plus source merge/main-and-planning pushes and README screenshot. The project is now closed; the earlier pending-acceptance statement describes its local-readiness cutoff. Hosted evidence and public release remain separate followups, with publication deferred for screenshot review. No new implementation lesson or publication outcome is inferred.
+
+Final closeout receipt, 2026.12.30: source merge/push, Duncan-selected screenshot/placement and final README cleanup are complete at 6dffd94. Exact package and queued hosted CI are recorded in closing-report.md. Historical pending merge/selection language is superseded. Public release still awaits final README review and explicit go-ahead; no new implementation lesson or publication result is claimed.
