@@ -7,7 +7,14 @@ use midly::{MetaMessage, MidiMessage, TrackEventKind};
 
 fn render_fixture(score: &str) -> Result<(String, Vec<u8>)> {
     let dir = tempfile::tempdir()?;
-    engrave(score, "", dir.path(), Path::new("index.md"), "html")?;
+    engrave(
+        score,
+        "",
+        dir.path(),
+        Path::new("index.md"),
+        Renderer::Html,
+        1,
+    )?;
     let media = fs::read_dir(dir.path().join("fermata-media"))?
         .next()
         .context("missing score media")??
@@ -262,12 +269,17 @@ fn test_optional_audio_preview_has_wave_frames() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let markdown = engrave(
         "(score (part :piano (measure (note c4 :w))))",
-        "C",
+        "C <& \"quoted\" 'example'",
         dir.path(),
         Path::new("index.md"),
-        "html",
+        Renderer::Html,
+        1,
     )?;
     assert!(markdown.contains("<audio"));
+    assert!(
+        markdown
+            .contains("aria-label=\"Example 1: C &lt;&amp; &quot;quoted&quot; &#39;example&#39;\"")
+    );
     let media = fs::read_dir(dir.path().join("fermata-media"))?
         .next()
         .context("missing media")??

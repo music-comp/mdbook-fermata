@@ -1,39 +1,111 @@
 use anyhow::{Context, Result, ensure};
-use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
 use sha2::{Digest, Sha256};
-use std::{env, fs, io, path::Path, process::Command};
+use std::{
+    env, fs, io,
+    path::{Component, Path},
+    process::Command,
+};
 use verovioxide::{FooterMode, HeaderMode, Options, Png, Toolkit};
 
+mod markdown;
 mod midi;
+mod score;
+
+use markdown::replace;
 
 #[cfg(test)]
 mod fidelity_tests;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Renderer {
+    Html,
+    Epub,
+}
+
+impl Renderer {
+    fn parse(name: &str) -> Result<Self> {
+        match name {
+            "html" => Ok(Self::Html),
+            "epub" => Ok(Self::Epub),
+            _ => anyhow::bail!("unsupported renderer {name}"),
+        }
+    }
+}
+
+fn validate_chapter_path(path: &Path) -> Result<()> {
+    ensure!(
+        !path.as_os_str().is_empty()
+            && path.components().all(|c| matches!(c, Component::Normal(_))),
+        "unsafe chapter path {}",
+        path.display()
+    );
+    Ok(())
+}
+
+fn source_root(book_root: &Path, src: &Path) -> Result<std::path::PathBuf> {
+    ensure!(
+        src.components()
+            .all(|c| matches!(c, Component::Normal(_) | Component::CurDir)),
+        "unsafe book source path {}",
+        src.display()
+    );
+    let root = book_root.canonicalize().context("resolving book root")?;
+    let source = root
+        .join(src)
+        .canonicalize()
+        .context("resolving book source")?;
+    ensure!(
+        source.starts_with(&root),
+        "book source escapes the book root"
+    );
+    Ok(source)
+}
+
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
-    if let [verb, renderer] = args.as_slice()
-        && verb == "supports"
-    {
-        std::process::exit(if matches!(renderer.as_str(), "html" | "epub") {
-            0
-        } else {
-            1
-        });
+    match args.as_slice() {
+        [verb, renderer] if verb == "supports" => {
+            std::process::exit(if Renderer::parse(renderer).is_ok() {
+                0
+            } else {
+                1
+            });
+        }
+        [flag] if matches!(flag.as_str(), "-h" | "--help") => {
+            println!(
+                "mdbook-fermata [--help | --version]\n       mdbook-fermata supports <renderer>\n\nWithout arguments, read mdBook preprocessor JSON from stdin."
+            );
+            return Ok(());
+        }
+        [flag] if matches!(flag.as_str(), "-V" | "--version") => {
+            println!("mdbook-fermata {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
+        [] => {}
+        _ => anyhow::bail!("expected mdBook input, supports <renderer>, --help or --version"),
     }
-    ensure!(
-        args.is_empty(),
-        "expected mdBook input or supports <renderer>"
-    );
     let (ctx, mut book) = mdbook_preprocessor::parse_input(io::stdin())?;
-    let root = ctx.root.join(&ctx.config.book.src);
+    let renderer = Renderer::parse(&ctx.renderer)?;
+    let root = source_root(&ctx.root, &ctx.config.book.src)?;
+    // Validate the entire input before any rendering or media writes.
+    for chapter in book.chapters() {
+        let Some(path) = &chapter.path else { continue };
+        validate_chapter_path(path)?;
+        replace(&chapter.content, path, |source, _| {
+            score::compile(source)?;
+            Ok(String::new())
+        })?;
+    }
     let mut result = Ok(());
     book.for_each_chapter_mut(|chapter| {
         if result.is_err() {
             return;
         }
         if let Some(path) = &chapter.path {
-            result = replace(&chapter.content, path, |score, alt| {
-                engrave(score, alt, &root, path, &ctx.renderer)
+            let mut number = 0;
+            result = replace(&chapter.content, path, |source, alt| {
+                number += 1;
+                engrave(source, alt, &root, path, renderer, number)
             })
             .map(|content| chapter.content = content);
         }
@@ -41,51 +113,6 @@ fn main() -> Result<()> {
     result?;
     serde_json::to_writer(io::stdout().lock(), &book)?;
     Ok(())
-}
-
-// Preserve everything outside the requested fences byte for byte.
-fn replace(
-    markdown: &str,
-    path: &Path,
-    mut render: impl FnMut(&str, &str) -> Result<String>,
-) -> Result<String> {
-    let mut events = Parser::new(markdown).into_offset_iter();
-    let mut out = String::new();
-    let mut cursor = 0;
-    while let Some((event, span)) = events.next() {
-        let Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) = event else {
-            continue;
-        };
-        let mut words = info.split_whitespace();
-        if words.next() != Some("fermata") {
-            continue;
-        }
-        let alt = words.collect::<Vec<_>>().join(" ");
-        let line = markdown[..span.start]
-            .bytes()
-            .filter(|b| *b == b'\n')
-            .count()
-            + 1;
-        let mut code = String::new();
-        let mut end = span.end;
-        for (event, pos) in events.by_ref() {
-            match event {
-                Event::Text(text) => code.push_str(&text),
-                Event::End(TagEnd::CodeBlock) => {
-                    end = pos.end;
-                    break;
-                }
-                _ => {}
-            }
-        }
-        out.push_str(&markdown[cursor..span.start]);
-        out.push_str(
-            &render(&code, &alt).with_context(|| format!("{}:{line} (fermata)", path.display()))?,
-        );
-        cursor = end;
-    }
-    out.push_str(&markdown[cursor..]);
-    Ok(out)
 }
 
 fn save(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
@@ -98,8 +125,15 @@ fn save(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn engrave(score: &str, alt: &str, root: &Path, path: &Path, renderer: &str) -> Result<String> {
-    let ir = fermata::lang::compile_with_key_policy(score, fermata::KeyPolicy::ExplicitOnly)?;
+fn engrave(
+    score: &str,
+    alt: &str,
+    root: &Path,
+    path: &Path,
+    renderer: Renderer,
+    number: usize,
+) -> Result<String> {
+    let ir = score::compile(score)?;
     let xml = fermata::musicxml::emit(&ir)?;
     let mut tk = Toolkit::new()?;
     tk.set_options(
@@ -116,20 +150,12 @@ fn engrave(score: &str, alt: &str, root: &Path, path: &Path, renderer: &str) -> 
     let folder = format!("fermata-media/{}", &id[..20]);
     let dir = root.join(&folder);
     fs::create_dir_all(&dir)?;
-    let html = renderer == "html";
+    let html = renderer == Renderer::Html;
     let depth = path.components().count().saturating_sub(1);
     let prefix = "../".repeat(depth);
     let url = format!("{prefix}{folder}");
     let alt = if alt.is_empty() { "Music example" } else { alt };
-    let label: String = alt
-        .chars()
-        .flat_map(|c| {
-            c.is_ascii_punctuation()
-                .then_some('\\')
-                .into_iter()
-                .chain([c])
-        })
-        .collect();
+    let label = markdown::markdown_text(alt);
     let mut md = String::new();
     for page in 1..=tk.page_count() {
         let png: Vec<u8> = tk.render(Png::page(page).width(1400).white_background())?;
@@ -166,12 +192,14 @@ fn engrave(score: &str, alt: &str, root: &Path, path: &Path, renderer: &str) -> 
                 "invalid WAV preview"
             );
             save(&dir, "preview.wav", &audio)?;
+            let audio_label = markdown::html_attribute(&format!("Example {number}: {alt}"));
             md.push_str(&format!(
-                "<audio controls preload=\"none\" src=\"{url}/preview.wav\"></audio>\n\n"
+                "<audio controls preload=\"none\" aria-label=\"{audio_label}\" src=\"{url}/preview.wav\"></audio>\n\n"
             ));
         }
+        let description = markdown::markdown_text(&format!("Example {number}: {alt}"));
         md.push_str(&format!(
-            "[MusicXML]({url}/score.musicxml) · [MIDI]({url}/score.mid)\n\n"
+            "[{description} — MusicXML]({url}/score.musicxml) · [{description} — MIDI]({url}/score.mid)\n\n"
         ));
     }
     Ok(md)
@@ -213,8 +241,12 @@ fn fourths_in_time_and_together() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let path = Path::new("lesson/index.md");
     let lesson = include_str!("../examples/engraving/src/lesson/README.md");
-    let html = replace(lesson, path, |s, a| engrave(s, a, dir.path(), path, "html"))?;
-    let epub = replace(lesson, path, |s, a| engrave(s, a, dir.path(), path, "epub"))?;
+    let html = replace(lesson, path, |s, a| {
+        engrave(s, a, dir.path(), path, Renderer::Html, 1)
+    })?;
+    let epub = replace(lesson, path, |s, a| {
+        engrave(s, a, dir.path(), path, Renderer::Epub, 1)
+    })?;
     assert!(
         html.contains("../fermata-media/")
             && html.contains("score.musicxml")

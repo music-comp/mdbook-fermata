@@ -15,7 +15,9 @@ Play D⟨4⟩ one note at a time, then sound all four notes together.
 ```
 ~~~~
 
-The words after `fermata` describe the music for readers using a screen reader. A bare fence also works. Use a standalone fence with a complete score. Put listening prompts outside it.
+The words after `fermata` describe the music for readers using a screen reader. A bare fence also works and receives a “Music example” description. Use a standalone fence with a complete score. Fences inside lists or blockquotes and unclosed fences are rejected with a chapter and line. Put listening prompts outside the fence. Descriptions are escaped for image, audio and download labels. Download labels include the example number within the chapter.
+
+Published chapter paths must be relative and cannot traverse outside the book. Draft chapters without a path remain unchanged. The plugin checks the score, part and measure forms for silently skipped structural input and rejects scores without parts. Rest-only scores and tuplets are supported. Note properties and musical semantics are validated by Fermata. This structural check cannot detect every misspelling inside a note or its properties.
 
 Use the explicit `(time 4 4)` and `(clef :treble)` forms. The plugin uses Fermata 0.3.1 with the ExplicitOnly key policy. An omitted key makes no declaration and does not cancel an earlier key. An explicit key, including C major, is preserved.
 
@@ -25,6 +27,10 @@ To edit a downloaded score with the Fermata 0.3.1 CLI, use the same policy for i
 fermata import --key-policy explicit-only score.musicxml -o score.fm
 fermata compile --key-policy explicit-only score.fm -o edited.musicxml
 ```
+
+## Command line
+
+The preprocessor reads mdBook JSON from standard input and writes the completed book as JSON to standard output. Diagnostics go to standard error. mdBook can query support with `mdbook-fermata supports html` or `mdbook-fermata supports epub`. Other renderers are unsupported. Use `mdbook-fermata --help` and `mdbook-fermata --version` for quick inspection.
 
 ## Build locally
 
