@@ -2,6 +2,8 @@
 
 Write a score once in a Markdown fence. HTML readers get the engraved pages, MusicXML and MIDI downloads, and an optional audio player. EPUB readers get the same page images and descriptions. Both formats work without client-side engraving or a network connection.
 
+![mdBook chapter showing D4, G4, C5 and F5 in ascending fourths and then as a chord, with an audio player and MusicXML and MIDI links.](docs/images/four-notes-three-fourths.png)
+
 ## Four notes, three fourths
 
 Try playing D4, G4, C5 and F5 one after the other. Then sound them together. Which note do you find yourself singing over the chord?

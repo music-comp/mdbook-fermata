@@ -19,6 +19,7 @@ include = [
     "/examples/engraving/src/SUMMARY.md",
     "/examples/engraving/src/lesson/README.md",
     "/examples/engraving/src/partials.md",
+    "/docs/images/four-notes-three-fourths.png",
     "/README.md",
     "/CHANGELOG.md",
     "/LICENSE",
