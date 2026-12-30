@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use plotters::prelude::*;
 use std::{fs, path::Path};
 
@@ -7,6 +7,16 @@ fn cents(n: i32) -> f64 {
 }
 
 fn main() -> Result<()> {
+    let mut opt = resvg::usvg::Options::default();
+    opt.fontdb_mut().load_system_fonts();
+    let font = ["Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
+        .into_iter()
+        .find(|name| {
+            opt.fontdb
+                .faces()
+                .any(|face| face.families.iter().any(|(family, _)| family == name))
+        })
+        .context("install Helvetica, Arial, Liberation Sans or DejaVu Sans for the chart labels")?;
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/engraving/src/figures");
     fs::create_dir_all(&dir)?;
     let path = dir.join("partials.svg");
@@ -16,7 +26,7 @@ fn main() -> Result<()> {
     let teal = RGBColor(0, 103, 111);
     let rust = RGBColor(164, 66, 24);
     let light = RGBColor(211, 219, 224);
-    let label = ("Helvetica", 21).into_font().color(&ink);
+    let label = (font, 21).into_font().color(&ink);
     canvas.draw(&Text::new(
         "Interval to the next partial (cents)",
         (50, 20),
@@ -36,7 +46,7 @@ fn main() -> Result<()> {
         .light_line_style(WHITE)
         .bold_line_style(light)
         .axis_style(ink)
-        .label_style(("Helvetica", 19).into_font().color(&ink))
+        .label_style((font, 19).into_font().color(&ink))
         .y_labels(6)
         .x_labels(11)
         .y_label_formatter(&|v| format!("{v:.0}"))
@@ -55,7 +65,7 @@ fn main() -> Result<()> {
     chart.draw_series(std::iter::once(Text::new(
         "One equal-tempered semitone",
         (23, 111.),
-        ("Helvetica", 19).into_font().color(&rust),
+        (font, 19).into_font().color(&rust),
     )))?;
     let point = chart.backend_coord(&(17, cents(17)));
     canvas.draw(&Circle::new(point, 9, ink.stroke_width(2)))?;
@@ -73,10 +83,8 @@ fn main() -> Result<()> {
     canvas.present()?;
     drop(chart);
     drop(canvas);
-    let mut opt = resvg::usvg::Options::default();
-    opt.fontdb_mut().load_system_fonts();
     let tree = resvg::usvg::Tree::from_data(&fs::read(&path)?, &opt)?;
-    let mut png = resvg::tiny_skia::Pixmap::new(1920, 960).unwrap();
+    let mut png = resvg::tiny_skia::Pixmap::new(1920, 960).context("allocating the chart image")?;
     resvg::render(
         &tree,
         resvg::tiny_skia::Transform::from_scale(2., 2.),

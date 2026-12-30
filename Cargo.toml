@@ -1,8 +1,29 @@
 [package]
 name = "mdbook-fermata"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
-publish = false
+rust-version = "1.88"
+description = "An mdBook preprocessor for engraving Fermata scores in HTML and EPUB, with MusicXML, MIDI and optional audio for HTML"
+license = "Apache-2.0"
+repository = "https://github.com/music-comp/mdbook-fermata"
+readme = "README.md"
+documentation = "https://github.com/music-comp/mdbook-fermata#readme"
+keywords = ["mdbook", "music", "notation", "musicxml", "midi"]
+categories = ["command-line-utilities", "multimedia::audio"]
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/partials.rs",
+    "/examples/engraving/book.toml",
+    "/examples/engraving/src/README.md",
+    "/examples/engraving/src/SUMMARY.md",
+    "/examples/engraving/src/lesson/README.md",
+    "/examples/engraving/src/partials.md",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/NOTICE",
+]
 
 [dependencies]
 anyhow = "1"

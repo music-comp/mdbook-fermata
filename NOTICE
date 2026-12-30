@@ -1,0 +1,19 @@
+mdbook-fermata
+https://github.com/music-comp/mdbook-fermata
+
+The plugin source is licensed under the Apache License, Version 2.0.
+Dependencies retain their own licenses and notices.
+
+The Verovioxide 0.4.0 stack compiles and statically links Verovio 6.5.0
+(LGPL-3.0, RISM Digital Center and contributors). The upstream license
+files and third-party notices are part of the verovioxide-sys crate.
+Verovioxide's bundled resources include fonts under the SIL Open Font
+License. See the verovioxide-data crate for the font notices.
+
+    https://docs.rs/crate/verovioxide/0.4.0/source/NOTICE
+    https://docs.rs/crate/verovioxide-sys/0.4.0/source/third-party/
+    https://docs.rs/crate/verovioxide-data/0.4.0/source/third-party/
+
+This source package contains no compiled executable, generated book,
+SoundFont or synthesized recording. Review the relevant component terms
+before redistributing binaries or publishing audio from a local SoundFont.

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: 2
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Rust ${{ matrix.rust }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        rust: ['1.88.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the native deployment target
+        if: runner.os == 'macOS'
+        run: echo "MACOSX_DEPLOYMENT_TARGET=13.3" >> "$GITHUB_ENV"
+      - name: Select Rust
+        run: |
+          rustup toolchain install "${{ matrix.rust }}" --profile minimal
+          rustup override set "${{ matrix.rust }}"
+          rustc --version
+      - name: Install chart font
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - name: Test plugin and build examples
+        run: |
+          cargo test --locked
+          cargo run --locked --example partials
+          test -s examples/engraving/src/figures/partials.png
+      - name: Check formatting, lint and documentation
+        if: matrix.rust == 'stable'
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo doc --locked --no-deps --document-private-items
+      - name: Build HTML and EPUB with the documented hosts
+        if: matrix.rust == 'stable'
+        run: |
+          cargo install --locked --version '=0.5.4' mdbook
+          cargo install --locked --version '=0.5.4' mdbook-epub
+          mdbook build examples/engraving
+          test -s examples/engraving/book/html/lesson/index.html
+          test -s examples/engraving/book/epub/*.epub
+      - name: Verify the source package
+        if: matrix.rust == 'stable' && runner.os == 'Linux'
+        run: |
+          cargo package --locked
+          crate=(target/package/mdbook-fermata-*.crate)
+          tar -tzf "${crate[0]}" > "$RUNNER_TEMP/contents"
+          if grep -E '/(book|fermata-media|figures|audit|target)/' "$RUNNER_TEMP/contents"; then
+            exit 1
+          fi
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - name: Install the coverage tool
+        run: cargo install --locked --version '=0.9.4' cargo-llvm-cov
+      - name: Check plugin line coverage
+        run: cargo llvm-cov --locked --bin mdbook-fermata --tests --fail-under-lines 95
