@@ -301,6 +301,16 @@ fn subset(actual: &Snapshot, expected: &Snapshot) -> bool {
 }
 
 trait Operations {
+    fn prepare(
+        &self,
+        stage: &Path,
+        old: &Path,
+        planned: &Snapshot,
+        desired: &Files,
+        marker: &[u8],
+    ) -> Result<()> {
+        write_stage(stage, old, planned, desired, marker)
+    }
     fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
         fs::rename(from, to)
     }
@@ -379,8 +389,13 @@ fn recover(tx: &Path, dest: &Path, source: &str, ops: &impl Operations) -> Resul
         ops.remove_dir(&stage)
             .context("removing recognized stage")?;
     }
-    fs::remove_file(tx.join("state.json"))?;
-    fs::remove_dir(tx)?;
+    // Remove the recognized transaction from its fixed location atomically.
+    // A crash during deletion can leave only a private preparation directory.
+    let finished = tempfile::Builder::new()
+        .prefix(".mdbook-fermata-prepare-")
+        .tempdir_in(tx.parent().context("transaction has no parent")?)?;
+    fs::rename(tx, finished.path().join("finished"))?;
+    finished.close()?;
     Ok(())
 }
 
@@ -433,26 +448,28 @@ fn publish_with(
         return Ok(());
     }
 
-    // Install a small marked journal before writing the stage. A stopped
-    // process can remove a partial stage only when every entry matches the plan.
+    // Build outside the recognized transaction path. An interruption during
+    // a file write can leave an incomplete private preparation directory.
     let temp = tempfile::Builder::new()
         .prefix(".mdbook-fermata-prepare-")
         .tempdir_in(book_root)?;
+    let prepared_stage = temp.path().join("stage");
+    ops.prepare(&prepared_stage, &dest, &new, desired, &marker)?;
+    ensure!(
+        snapshot(&prepared_stage)?.as_ref() == Some(&new),
+        "staged media differs from planned generation"
+    );
     fs::write(
         temp.path().join("state.json"),
         serde_json::to_vec(
             &json!({"format": TX_MAGIC, "source": source_id, "old": old, "new": new}),
         )?,
     )?;
-    let temp_path = temp.keep();
-    fs::rename(&temp_path, &tx).context("installing transaction journal")?;
+    ensure!(snapshot(&dest)? == old, "media changed before publication");
+    fs::rename(temp.path(), &tx).context("installing complete transaction")?;
+    let _ = temp.keep();
     let result = (|| -> Result<()> {
         let stage = tx.join("stage");
-        write_stage(&stage, &dest, &new, desired, &marker)?;
-        ensure!(
-            snapshot(&stage)?.as_ref() == Some(&new),
-            "staged media differs from planned generation"
-        );
         ensure!(snapshot(&dest)? == old, "media changed before publication");
         if old.is_some() {
             ops.rename(&dest, &tx.join("backup"))
@@ -518,6 +535,45 @@ mod tests {
         }
     }
 
+    struct FailPreparation<'a>(&'a Path);
+    impl Operations for FailPreparation<'_> {
+        fn prepare(
+            &self,
+            stage: &Path,
+            _old: &Path,
+            _planned: &Snapshot,
+            _desired: &Files,
+            _marker: &[u8],
+        ) -> Result<()> {
+            assert!(!self.0.join(TRANSACTION).exists());
+            fs::create_dir(stage)?;
+            fs::write(stage.join("partial.png"), b"trunc")?;
+            anyhow::bail!("injected preparation failure")
+        }
+    }
+
+    #[test]
+    fn test_partial_preparation_failure_leaves_old_generation_and_allows_retry() -> Result<()> {
+        let (root, source, dest) = setup()?;
+        let book = root.path().canonicalize()?;
+        publish(&book, &source, &files(b"old"))?;
+        fs::write(dest.join("sentinel"), b"keep")?;
+        let old = snapshot(&dest)?;
+        assert!(publish_with(&book, &source, &files(b"new"), &FailPreparation(&book)).is_err());
+        assert_eq!(snapshot(&dest)?, old);
+        assert!(!book.join(TRANSACTION).exists());
+        assert!(!fs::read_dir(&book)?.any(|e| {
+            e.is_ok_and(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .starts_with(".mdbook-fermata-prepare-")
+            })
+        }));
+        publish(&book, &source, &files(b"new"))?;
+        assert_eq!(fs::read(dest.join("sentinel"))?, b"keep");
+        Ok(())
+    }
+
     #[test]
     fn test_publish_rename_failure_rolls_back_and_cleanup_failure_commits() -> Result<()> {
         let (root, source, dest) = setup()?;
@@ -569,6 +625,41 @@ mod tests {
         recover(&tx, &dest, "src", &Filesystem)?;
         assert_eq!(snapshot(&dest)?, old);
         assert!(!tx.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn test_interrupted_preparation_and_modified_stage_are_preserved() -> Result<()> {
+        let (root, source, dest) = setup()?;
+        let book = root.path().canonicalize()?;
+        publish(&book, &source, &files(b"old"))?;
+        let old = snapshot(&dest)?;
+        // A killed writer may leave a truncated file in its private preparation.
+        let orphan = book.join(".mdbook-fermata-prepare-orphan");
+        fs::create_dir_all(orphan.join("stage/0123456789abcdef0123"))?;
+        fs::write(
+            orphan.join("stage/0123456789abcdef0123/page-1.png"),
+            b"trunc",
+        )?;
+        publish(&book, &source, &files(b"new"))?;
+        assert_eq!(
+            fs::read(orphan.join("stage/0123456789abcdef0123/page-1.png"))?,
+            b"trunc"
+        );
+        let current = snapshot(&dest)?;
+        let tx = book.join(TRANSACTION);
+        fs::create_dir_all(tx.join("stage/0123456789abcdef0123"))?;
+        fs::write(
+            tx.join("state.json"),
+            serde_json::to_vec(
+                &json!({"format": TX_MAGIC, "source": "src", "old": old, "new": current}),
+            )?,
+        )?;
+        let partial = tx.join("stage/0123456789abcdef0123/page-1.png");
+        fs::write(&partial, b"trunc")?;
+        assert!(recover(&tx, &dest, "src", &Filesystem).is_err());
+        assert_eq!(fs::read(partial)?, b"trunc");
+        assert_eq!(snapshot(&dest)?, current);
         Ok(())
     }
 
