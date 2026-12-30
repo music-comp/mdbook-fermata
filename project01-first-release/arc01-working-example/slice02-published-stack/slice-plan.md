@@ -13,3 +13,5 @@ Readiness: actual 515380c source inspected, all published stack versions/checksu
 ## Assignment history
 
 `cc-prompt.md`, initial pass, issued 2026.12.30 against source 515380c and governing Arc01 v1.3. Unissued predecessor draft was rewritten before dispatch after the material native finding. No earlier Slice02 assignment was issued.
+
+2026.12.30 · Current clarification assignment `cc-prompt-iteration01.md`, following initial `cc-prompt.md` while first pass remains in progress. Records actual oversight module 5fb1691, readonly Toolkit interface, necessary EOT-extension exception and modal/accidental/ambiguity limits agreed by oversight. No completed implementation repair pass and no acceptance row removed.
