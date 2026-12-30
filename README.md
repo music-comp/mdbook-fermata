@@ -49,8 +49,6 @@ epub-version = 3
 
 Put the score fence in a chapter listed in `src/SUMMARY.md`. Run `mdbook build` from the book root. With both renderers enabled, open `book/html/index.html` or the EPUB in `book/epub/`. For HTML alone, omit both output sections to use mdBook's default renderer.
 
-If another preprocessor rewrites image paths, run it before `mdbook-fermata`. The plugin already makes score links relative to each chapter.
-
 ## Build the included example
 
 Run these commands from the checkout or unpacked source package. The sample book uses Cargo to run the local plugin. It needs mdBook and mdbook-epub on `PATH` and one of Helvetica, Arial, Liberation Sans or DejaVu Sans installed.
@@ -108,7 +106,7 @@ Each preprocessor pass renders a score once per distinct MusicXML document. It s
 
 The plugin checks generated files against `src/fermata-media/.mdbook-fermata.md`. mdBook 0.5.4 skips this Markdown inventory when copying static assets. The plugin refuses to overwrite a modified file, replace an unrecognized directory of files or follow a symlink.
 
-### Migrating from the prototype
+### Rebuilding an existing media directory
 
 If you already have a nonempty `src/fermata-media` without the inventory, move that directory outside the book and keep it as a backup. Run `mdbook build` to regenerate the scores. Check the backup for your own files before deciding what to retain. Use the same approach for missing or edited generated files once you have ruled out an interrupted build. Edit the score in the chapter, since a downloaded or generated file is a separate copy.
 
@@ -119,6 +117,18 @@ Run one `mdbook build` at a time per book. The plugin locks its update, but mdBo
 ## Command line
 
 mdBook runs the preprocessor with JSON on standard input. Only the completed book goes to standard output. Diagnostics go to standard error. Run `mdbook-fermata --help` or `mdbook-fermata --version` for standalone information. The `supports` command exits with status 0 for `html` and `epub`, and 1 for other renderer names.
+
+## Integration with Open Tone Harmony
+
+*Open Tone Harmony* uses an EPUB preprocessor to rewrite image paths in its chapters. Run `mdbook-fermata` after that step so the helper leaves the generated score links alone. In the book’s `book.toml`, use this configuration for Fermata.
+
+```toml
+[preprocessor.fermata]
+command = "mdbook-fermata"
+after = ["epub-image-paths"]
+```
+
+The score links are already relative to the chapter that contains the music. If your book doesn’t use `epub-image-paths`, omit the `after` line.
 
 ## Check a source build
 
