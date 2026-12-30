@@ -36,7 +36,7 @@ First issue remains the scoped Cargo-layout migration on the old lock. Then adop
 |---|---|---|
 | [01 · Working example](arc01-working-example/arc-plan.md) | One Cargo-native demo in the source repository, then faithful output on registry dependencies | Closed at 28c8fdf after registry/native/key/book/audio composition. |
 | [02 · Reliable books](arc02-reliable-books/arc-plan.md) | A book author can rebuild, edit and publish without broken references, stale audio or partial media. Implement in the plugin, its tests and usage docs. | Planned. Work from the first demo and accepted musical contract. Sequence fence/protocol behavior and empty-score rejection, owned media and recovery, then multi-format book tests and accessibility. |
-| 03 · Installable release | A stranger installs the packaged binary, builds an unrelated book and verifies the release. Deliver the manifest, CI, docs, changelog and approved public artifacts. | Planned. Use accepted Arc01 and Arc02 together. Sequence package and installed-consumer checks, then exact-commit CI and separately approved publication. |
+| [03 · Installable release](arc03-installable-release/arc-plan.md) | A stranger installs the packaged binary, builds an unrelated book and verifies the release. Deliver the manifest, CI, docs, changelog and approved public artifacts. | Planned. Use accepted Arc01 and Arc02 together. Sequence package and installed-consumer checks, then exact-commit CI and separately approved publication. |
 
 Plan later arcs in detail after reviewing the preceding result. The **first usable increment** is the two-command example on the present dependency graph. It can land independently of the upstream release. No slice is closed at the execution-opening cutoff.
 
@@ -67,3 +67,5 @@ Historical planning-only workflow at initial creation: CDC + CC, with no impleme
 - v1.5 · 2026-12-30 · Arc01 qualified at 28c8fdf; Arc02 protocol/input issued and separate prospective audio module preparation assigned to oversight. Actual85.52% interim coverage and archive-package allowlist gap retained for later gates. Arc03 primary source author will receive independent CC install/notes review plus CDC acceptance.
 
 - v1.6 · 2026-12-30 · Arc02 protocol independently accepted; full lifecycle issued at 14:43 CST against 90dd160. Ownership/recovery/audio and final reader controls retained. Supported release workflow is mdbook build, no caching/watch guarantee. Host/compiler requirements are separately qualified by Arc03.
+
+- v1.7 · 2026-12-30 · Prospective Arc03 source packet prepared while lifecycle executes, with primary source ownership, CC read-only installed/notes review and CDC independent distribution acceptance. No local tag; hosted platform/main CI and P07 remain post-approval.
