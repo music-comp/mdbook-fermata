@@ -1,6 +1,6 @@
 ---
 project: project01-first-release
-status: local-ready-awaiting-review
+status: closed
 depends-on: ["Fermata 0.3.1 registry release", "Verovioxide 0.4.0 registry stack for final qualification"]
 blocks: ["mdbook-fermata first public release"]
 related: ["music-comp/fermata", "music-comp/verovioxide", "Open Tone Harmony"]
@@ -16,13 +16,15 @@ Read the [assessment and design](artifacts/assessment.md) for the tested combina
 
 ## Current execution authority
 
-Duncan authorized whole-project Autonomous Mode on 2026.12.30: “Okay, back to mdbook-fermata ... :-D Let's update Project01 to use the newly released Fermata 0.3.1 and get started. Same Autonomous Mode setup, with you overseeing CDC and CC. Prepare 0.1.0 for release and pause before publishing.” This supersedes the earlier planning-only hold below. Deliver all three arcs through independently checked local 0.1.0 readiness, then pause. No push, merge, publication, other-repository mutation or hosted CI is authorized; P07 stays behind separate approval.
+Duncan accepted Project01 on 2026.12.30 and explicitly requested project closeout, merge into main, pushes of main and planning, and a README screenshot. This supersedes the initial local-only remote hold. Primary owns the source screenshot, merge/push and hosted CI receipts; CDC remains sole planning writer and commits locally only. Public release is deferred for Duncan's screenshot review. No tag, GitHub release or crates.io publication is authorized now. Actual hosted results remain pending, not inferred from local tests.
 
-Current source is clean dedicated branch `project01-first-release` at a7ae62e5d47de33c722916675fb4e50bd9001ee2. Main remains bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3. Local preparation is technically complete; primary independently accepted the final assembled records at f87eb66 on 2026.12.30. Await Duncan, with P05 hosted platform CI and P07 Operator/release acceptance remaining open. No remote action or local tag has occurred. Existing orphan planning worktree began at 4ce9d94. CDC is sole planning/index writer and independent implementation reviewer. CC is sole source writer through Arcs01–02 except primary oversight's assigned src/midi.rs adapter and src/audio.rs module; primary oversight owns Arc03 source/package/CI/release work and final composition. Serialize source handoffs and check exact candidate/archive inputs; use separate scratch/target homes under `/private/tmp/mdbook-fermata-01.nh8iSvu0/`, CDC under `cdc/`.
+All three arcs and five slices completed local technical acceptance at a7ae62e5d47de33c722916675fb4e50bd9001ee2. Primary accepted assembled planning records at reviewed-original f87eb66 (equivalent normalized 9aa598c). That local package identity remains historical; new README/screenshot source changes will supersede its final-release candidacy and require a fresh exact source/package receipt. Final source, screenshot and hosted receipts will be appended when supplied. No merge/push/hosted completion is claimed at this cutoff.
+
+Existing orphan planning worktree began at 4ce9d94. CDC owns planning; primary owns the closeout source/index and authorized external operations. CC's independent install/notes review is complete. Continue using separate scratch/target homes under `/private/tmp/mdbook-fermata-01.nh8iSvu0/`, CDC under `cdc/`. Never merge planning into source.
 
 Approved requested role settings carried forward from Duncan: CDC OpenAI Sol 6.1 High, CC OpenAI Luna 6 High, primary Sofie oversight. Backend identity is unverified. Two-contributor arrangement with independent primary oversight of CDC-authored higher-scale planning. No CRC or new agent. Routine assignments/reviews proceed directly CDC↔CC with primary oversight informed. Required independent review, named commits with both trailers and CDC retrospectives apply at every closing scale. No repeated Duncan approval for routine sequencing.
 
-The scoped Cargo-layout migration, registry Fermata 0.3.1 ExplicitOnly/Verovioxide 0.4.0 adoption and all local musical, reliability, native, reader and package checks have completed. Primary owns the frozen source candidate and external gate routing; CC has completed independent read-only installation/notes review; CDC maintains local review records. See [local closing report](closing-report.md) and [independent reconciliation](cdc-verification.md). No new source assignment is active.
+The scoped Cargo-layout migration, registry Fermata 0.3.1 ExplicitOnly/Verovioxide 0.4.0 adoption and all local musical, reliability, native, reader and package checks have completed. Primary owns source closeout and external gate routing; CC has completed independent read-only installation/notes review; CDC maintains local review records. See [local closing report](closing-report.md) and [independent reconciliation](cdc-verification.md). The only current source followup is primary's authorized README screenshot and closeout.
 
 ## Historical scope and decisions
 
@@ -73,3 +75,5 @@ Historical planning-only workflow at initial creation: CDC + CC, with no impleme
 - v1.8 · 2026-12-30 · All three arcs locally qualified through a7ae62e. Actual crate SHA256 b2aa35612a7ccfbabc45aa2ce623786aa3f7e1ec8b67bb94e28295ca9c0732a9, independent archive/crate/install/notes checks and corrected production coverage recorded. P01 final planning review, P05 hosted matrix and P07 acceptance/public verification remain open. No tag or remote action.
 
 - v1.9 · 2026-12-30 · Primary independently accepted assembled project/child records and exact evidence at f87eb66, closing P01. Active local hold awaits Duncan with P05 hosted matrix and P07 only open. No new external authority or action.
+
+- v2.0 · 2026-12-30 · Duncan accepted and closed Project01, authorized source merge plus main/planning pushes and requested README screenshot. Primary executes those actions. Hosted receipts remain pending; public release is separately deferred for Duncan's screenshot review. Historical a7ae62e package identity is retained and will be superseded by the screenshot revision.

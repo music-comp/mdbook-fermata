@@ -7,3 +7,8 @@ Independent review preserves distinct authors. CC owns most Arc01/02 code, prima
 Reconciled findings include native later-key omission repaired within the plugin, stale archive target/PATH verifier failures, honest late guide-tail reading, MIDI one-tick native release expectation, archive generated-file leakage fixed by allowlist, real interrupted-stage R01 repaired in one iteration, and coverage collector/production-denominator distinctions. Original failures and issued guidance remain intact. No unapproved waiver or hidden acceptance gap was substituted for a gate.
 
 Verdict: CDC finds local technical readiness. P02/P03/P04/P06 pass. Primary independently reviewed the actual assembled project/child records, source/package and evidence correction at f87eb66 on 2026.12.30 and accepted P01. P05's local portion passes but actual hosted Linux/macOS matrix is pending. P07 Operator acceptance, separately authorized exact-main CI before tag, remote release and registry checksum/installation verification remain open. No local tag, merge, push, hosted CI or publication occurred.
+
+
+## Post-review Operator disposition
+
+2026.12.30 · Duncan accepted Project01 and requested closeout, source merge and main/planning pushes plus a README screenshot. The project is closed. Earlier local-cutoff verdicts remain historical. Primary owns authorized source/remote operations; actual hosted receipts remain pending. Public release is separately deferred until Duncan reviews the screenshot and provides release authority. Historical a7ae62e package verification remains valid for those exact bytes and is not transferred to a future README revision without a fresh receipt.
