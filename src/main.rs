@@ -1,13 +1,15 @@
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeMap,
     env, fs, io,
-    path::{Component, Path},
-    process::Command,
+    path::{Component, Path, PathBuf},
 };
 use verovioxide::{FooterMode, HeaderMode, Options, Png, Toolkit};
 
+mod audio;
 mod markdown;
+mod media;
 mod midi;
 mod score;
 
@@ -44,18 +46,32 @@ fn validate_chapter_path(path: &Path) -> Result<()> {
 
 fn source_root(book_root: &Path, src: &Path) -> Result<std::path::PathBuf> {
     ensure!(
-        src.components()
-            .all(|c| matches!(c, Component::Normal(_) | Component::CurDir)),
-        "unsafe book source path {}",
+        !src.as_os_str().is_empty() && src.components().all(|c| matches!(c, Component::Normal(_))),
+        "book source must be a named relative child: {}",
         src.display()
     );
     let root = book_root.canonicalize().context("resolving book root")?;
-    let source = root
-        .join(src)
-        .canonicalize()
-        .context("resolving book source")?;
+    let mut source = root.clone();
+    for component in src.components() {
+        let Component::Normal(name) = component else {
+            anyhow::bail!("unsafe source path")
+        };
+        ensure!(
+            !name
+                .to_string_lossy()
+                .to_ascii_lowercase()
+                .starts_with(".mdbook-fermata"),
+            "reserved source path"
+        );
+        source.push(name);
+        let metadata = fs::symlink_metadata(&source).context("inspecting book source")?;
+        ensure!(
+            !metadata.file_type().is_symlink() && metadata.is_dir(),
+            "symlink or non-directory in book source"
+        );
+    }
     ensure!(
-        source.starts_with(&root),
+        source.starts_with(&root) && source != root,
         "book source escapes the book root"
     );
     Ok(source)
@@ -96,6 +112,13 @@ fn main() -> Result<()> {
             Ok(String::new())
         })?;
     }
+    let outputs = ctx.config.outputs::<serde_json::Value>()?;
+    let html = outputs.is_empty() || ctx.config.contains_key("output.html");
+    let soundfont = html
+        .then(|| env::var_os("FERMATA_SOUNDFONT"))
+        .flatten()
+        .map(PathBuf::from);
+    let mut generation = Generation::new(html, soundfont);
     let mut result = Ok(());
     book.for_each_chapter_mut(|chapter| {
         if result.is_err() {
@@ -105,26 +128,110 @@ fn main() -> Result<()> {
             let mut number = 0;
             result = replace(&chapter.content, path, |source, alt| {
                 number += 1;
-                engrave(source, alt, &root, path, renderer, number)
+                generation.render(source, alt, path, renderer, number)
             })
             .map(|content| chapter.content = content);
         }
     });
     result?;
+    media::publish(&ctx.root.canonicalize()?, &root, &generation.files)?;
     serde_json::to_writer(io::stdout().lock(), &book)?;
     Ok(())
 }
 
-fn save(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
-    let dest = dir.join(name);
-    if fs::read(&dest).ok().as_deref() != Some(data) {
-        let tmp = tempfile::NamedTempFile::new_in(dir)?;
-        fs::write(tmp.path(), data)?;
-        tmp.persist(dest)?;
-    }
-    Ok(())
+struct Generation {
+    files: media::Files,
+    // XML digest to the number of rendered pages, scoped to this invocation.
+    pages: BTreeMap<String, u32>,
+    html: bool,
+    soundfont: Option<PathBuf>,
 }
 
+impl Generation {
+    fn new(html: bool, soundfont: Option<PathBuf>) -> Self {
+        Self {
+            files: BTreeMap::new(),
+            pages: BTreeMap::new(),
+            html,
+            soundfont,
+        }
+    }
+
+    fn render(
+        &mut self,
+        score: &str,
+        alt: &str,
+        path: &Path,
+        renderer: Renderer,
+        number: usize,
+    ) -> Result<String> {
+        let ir = score::compile(score)?;
+        let xml = fermata::musicxml::emit(&ir)?;
+        let digest = format!("{:x}", Sha256::digest(xml.as_bytes()));
+        let id = &digest[..20];
+        let folder = format!("fermata-media/{id}");
+        let count = if let Some(count) = self.pages.get(&digest) {
+            *count
+        } else {
+            let mut tk = Toolkit::new()?;
+            tk.set_options(
+                &Options::builder()
+                    .page_width(1200)
+                    .adjust_page_height(true)
+                    .header(HeaderMode::None)
+                    .footer(FooterMode::None)
+                    .build(),
+            )?;
+            tk.load_data(&xml)?;
+            let count = tk.page_count();
+            ensure!(count > 0, "no pages in score");
+            for page in 1..=count {
+                let png: Vec<u8> = tk.render(Png::page(page).width(1400).white_background())?;
+                let name = PathBuf::from(id).join(format!("page-{page}.png"));
+                ensure!(
+                    self.files.insert(name, png).is_none(),
+                    "score media identity collision"
+                );
+            }
+            if self.html {
+                self.files
+                    .insert(PathBuf::from(id).join("score.musicxml"), xml.into_bytes());
+                let bytes = midi::render(&tk, &ir)?;
+                midly::Smf::parse(&bytes).context("invalid MIDI export")?;
+                if let Some(font) = &self.soundfont {
+                    let wav = audio::synthesize(&bytes, font)?;
+                    self.files
+                        .insert(PathBuf::from(id).join("preview.wav"), wav);
+                }
+                self.files
+                    .insert(PathBuf::from(id).join("score.mid"), bytes);
+            }
+            self.pages.insert(digest, count);
+            count
+        };
+        let depth = path.components().count().saturating_sub(1);
+        let url = format!("{}{folder}", "../".repeat(depth));
+        let alt = if alt.is_empty() { "Music example" } else { alt };
+        let label = markdown::markdown_text(alt);
+        let mut md = String::new();
+        for page in 1..=count {
+            md.push_str(&format!(
+                "![{label}, page {page}]({url}/page-{page}.png)\n\n"
+            ));
+        }
+        if renderer == Renderer::Html {
+            if self.soundfont.is_some() {
+                let audio_label = markdown::html_attribute(&format!("Example {number}: {alt}"));
+                md.push_str(&format!("<audio controls preload=\"none\" aria-label=\"{audio_label}\" src=\"{url}/preview.wav\"></audio>\n\n"));
+            }
+            md.push_str(&format!("[Example {number}: MusicXML]({url}/score.musicxml) · [Example {number}: MIDI]({url}/score.mid)\n\n"));
+        }
+        Ok(md)
+    }
+}
+
+// Test helper writes one generation into an isolated temporary directory.
+#[cfg(test)]
 fn engrave(
     score: &str,
     alt: &str,
@@ -133,76 +240,21 @@ fn engrave(
     renderer: Renderer,
     number: usize,
 ) -> Result<String> {
-    let ir = score::compile(score)?;
-    let xml = fermata::musicxml::emit(&ir)?;
-    let mut tk = Toolkit::new()?;
-    tk.set_options(
-        &Options::builder()
-            .page_width(1200)
-            .adjust_page_height(true)
-            .header(HeaderMode::None)
-            .footer(FooterMode::None)
-            .build(),
-    )?;
-    tk.load_data(&xml)?;
-    ensure!(tk.page_count() > 0, "no pages in score");
-    let id = format!("{:x}", Sha256::digest(score.as_bytes()));
-    let folder = format!("fermata-media/{}", &id[..20]);
-    let dir = root.join(&folder);
-    fs::create_dir_all(&dir)?;
     let html = renderer == Renderer::Html;
-    let depth = path.components().count().saturating_sub(1);
-    let prefix = "../".repeat(depth);
-    let url = format!("{prefix}{folder}");
-    let alt = if alt.is_empty() { "Music example" } else { alt };
-    let label = markdown::markdown_text(alt);
-    let mut md = String::new();
-    for page in 1..=tk.page_count() {
-        let png: Vec<u8> = tk.render(Png::page(page).width(1400).white_background())?;
-        let name = format!("page-{page}.png");
-        save(&dir, &name, &png)?;
-        md.push_str(&format!("![{label}, page {page}]({url}/{name})\n\n"));
-    }
-    if html {
-        save(&dir, "score.musicxml", xml.as_bytes())?;
-        let bytes = midi::render(&tk, &ir)?;
-        midly::Smf::parse(&bytes).context("invalid MIDI export")?;
-        save(&dir, "score.mid", &bytes)?;
-        if let Some(sf) = env::var_os("FERMATA_SOUNDFONT") {
-            let scratch = tempfile::tempdir()?;
-            let midi = scratch.path().join("score.mid");
-            fs::write(&midi, &bytes)?;
-            let wav = scratch.path().join("preview.wav");
-            let result = Command::new("fluidsynth")
-                .args(["-ni", "-q", "-F"])
-                .arg(&wav)
-                .args(["-r", "44100"])
-                .arg(sf)
-                .arg(&midi)
-                .output()
-                .context("starting FluidSynth")?;
-            ensure!(
-                result.status.success(),
-                "FluidSynth failed {}",
-                String::from_utf8_lossy(&result.stderr)
-            );
-            let audio = fs::read(&wav)?;
-            ensure!(
-                audio.starts_with(b"RIFF") && audio.len() > 44,
-                "invalid WAV preview"
-            );
-            save(&dir, "preview.wav", &audio)?;
-            let audio_label = markdown::html_attribute(&format!("Example {number}: {alt}"));
-            md.push_str(&format!(
-                "<audio controls preload=\"none\" aria-label=\"{audio_label}\" src=\"{url}/preview.wav\"></audio>\n\n"
-            ));
+    let font = html
+        .then(|| env::var_os("FERMATA_SOUNDFONT"))
+        .flatten()
+        .map(PathBuf::from);
+    let mut generation = Generation::new(html, font);
+    let markdown = generation.render(score, alt, path, renderer, number)?;
+    for (name, data) in generation.files {
+        let dest = root.join("fermata-media").join(name);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
         }
-        let description = markdown::markdown_text(&format!("Example {number}: {alt}"));
-        md.push_str(&format!(
-            "[{description} — MusicXML]({url}/score.musicxml) · [{description} — MIDI]({url}/score.mid)\n\n"
-        ));
+        fs::write(dest, data)?;
     }
-    Ok(md)
+    Ok(markdown)
 }
 
 #[cfg(test)]

@@ -101,7 +101,7 @@ fn test_protocol_rejects_source_symlink_escape() {
         "html",
         vec![chapter("index.md", &fence(SCORE))],
     );
-    assert_failure(&run(&[], &data), "escapes the book root");
+    assert_failure(&run(&[], &data), "symlink");
     assert!(!outside.path().join("fermata-media").exists());
 }
 
@@ -243,4 +243,257 @@ fn test_protocol_labels_escape_markdown_and_distinguish_occurrences() {
         text.contains("Example 1:") && text.contains("Example 2:"),
         "{text}"
     );
+}
+
+fn configured_input(
+    root: &Path,
+    renderer: &str,
+    outputs: serde_json::Value,
+    chapters: Vec<Chapter>,
+) -> Vec<u8> {
+    let mut data: serde_json::Value =
+        serde_json::from_slice(&input(root, renderer, chapters)).unwrap();
+    data[0]["config"]["output"] = outputs;
+    serde_json::to_vec(&data).unwrap()
+}
+
+fn tree(root: &Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    fn walk(
+        root: &Path,
+        dir: &Path,
+        out: &mut std::collections::BTreeMap<std::path::PathBuf, Vec<u8>>,
+    ) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(root, &path, out);
+            } else {
+                out.insert(
+                    path.strip_prefix(root).unwrap().to_owned(),
+                    fs::read(path).unwrap(),
+                );
+            }
+        }
+    }
+    let mut out = std::collections::BTreeMap::new();
+    if root.exists() {
+        walk(root, root, &mut out);
+    }
+    out
+}
+
+#[test]
+fn test_lifecycle_unchanged_retry_removal_and_lock_contention() {
+    use fd_lock::RwLock;
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir(root.path().join("src")).unwrap();
+    let media = root.path().join("src/fermata-media");
+    let data = input(
+        root.path(),
+        "html",
+        vec![chapter("index.md", &fence(SCORE))],
+    );
+    let output = run(&[], &data);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let before = tree(&media);
+    assert_eq!(before.len(), 4); // marker, PNG, XML and MIDI
+    let marker = media.join(".mdbook-fermata.md");
+    let modified = fs::metadata(&marker).unwrap().modified().unwrap();
+    let again = run(&[], &data);
+    assert!(again.status.success());
+    assert_eq!(tree(&media), before);
+    assert_eq!(fs::metadata(&marker).unwrap().modified().unwrap(), modified);
+    let bad = input(
+        root.path(),
+        "html",
+        vec![
+            chapter("index.md", &fence(SCORE)),
+            chapter(
+                "late.md",
+                &fence("(score (part :piano (measure (bad-note))))"),
+            ),
+        ],
+    );
+    assert_failure(&run(&[], &bad), "late.md:");
+    assert_eq!(tree(&media), before);
+    let lock_file = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(root.path().join(".mdbook-fermata.lock"))
+        .unwrap();
+    let mut lock = RwLock::new(lock_file);
+    let guard = lock.write().unwrap();
+    assert_failure(&run(&[], &data), "locked by another build");
+    drop(guard);
+    assert!(run(&[], &data).status.success());
+    let sentinel = media.join("unowned.txt");
+    fs::write(&sentinel, b"keep").unwrap();
+    let empty = input(
+        root.path(),
+        "html",
+        vec![chapter("index.md", "No scores.\n")],
+    );
+    assert!(run(&[], &empty).status.success());
+    assert_eq!(fs::read(sentinel).unwrap(), b"keep");
+    assert_eq!(tree(&media).len(), 2); // marker and unowned sentinel
+    assert!(run(&[], &data).status.success());
+}
+
+#[cfg(unix)]
+#[test]
+fn test_lifecycle_audio_renderer_union_and_fresh_failures() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir(root.path().join("src")).unwrap();
+    let bin = root.path().join("bin");
+    fs::create_dir(&bin).unwrap();
+    let tool = bin.join("fluidsynth");
+    let font = root.path().join("bank.sf2");
+    let wave = root.path().join("wave.wav");
+    fs::write(&font, b"RIFF\x04\0\0\0sfbk").unwrap();
+    let mut wav = b"RIFF\x28\0\0\0WAVEfmt \x10\0\0\0".to_vec();
+    wav.extend(b"\x01\0\x02\0\x44\xac\0\0\x10\xb1\x02\0\x04\0\x10\0data\x04\0\0\0\0\0\0\0");
+    fs::write(&wave, &wav).unwrap();
+    fs::write(&tool, b"#!/bin/sh\n/bin/cp \"$TEST_WAVE\" \"$4\"\n").unwrap();
+    fs::set_permissions(&tool, fs::Permissions::from_mode(0o755)).unwrap();
+    let run_audio = |data: &[u8], font: &Path| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_mdbook-fermata"))
+            .env("PATH", &bin)
+            .env("TEST_WAVE", &wave)
+            .env("FERMATA_SOUNDFONT", font)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(data).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let media = root.path().join("src/fermata-media");
+    let outputs = serde_json::json!({"html": {}, "epub": {}});
+    let content = format!(
+        "~~~fermata A <>& \"quoted\" 'x'\n{SCORE}\n~~~\n\n~~~fermata Second\n{SCORE}\n~~~\n"
+    );
+    let html = configured_input(
+        root.path(),
+        "html",
+        outputs.clone(),
+        vec![chapter("index.md", &content)],
+    );
+    let epub = configured_input(
+        root.path(),
+        "epub",
+        outputs,
+        vec![chapter("index.md", &content)],
+    );
+    for data in [&epub, &html, &html, &epub] {
+        let output = run_audio(data, &font);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let book: Book = serde_json::from_slice(&output.stdout).unwrap();
+        let markdown = &book.chapters().next().unwrap().content;
+        assert!(markdown.contains("Example 1:") || !markdown.contains("score.mid"));
+        if markdown.contains("<audio") {
+            assert!(markdown.contains("A &lt;&gt;&amp; &quot;quoted&quot; &#39;x&#39;"));
+            assert!(markdown.contains("Example 2: MIDI"));
+        }
+        assert_eq!(tree(&media).len(), 5);
+    }
+    let before = tree(&media);
+    fs::write(
+        &tool,
+        b"#!/bin/sh\necho 'fluidsynth: error: failed' >&2\nexit 0\n",
+    )
+    .unwrap();
+    assert_failure(&run_audio(&html, &font), "FluidSynth failed");
+    assert_eq!(tree(&media), before);
+    fs::write(&tool, b"#!/bin/sh\nexit 9\n").unwrap();
+    assert_failure(&run_audio(&html, &font), "FluidSynth failed");
+    assert_eq!(tree(&media), before);
+    assert_failure(
+        &run_audio(&html, &root.path().join("missing.sf2")),
+        "SoundFont",
+    );
+    assert_eq!(tree(&media), before);
+    let off = run(&[], &html);
+    assert!(
+        off.status.success(),
+        "{}",
+        String::from_utf8_lossy(&off.stderr)
+    );
+    assert_eq!(tree(&media).len(), 4);
+    assert!(!tree(&media).keys().any(|p| p.ends_with("preview.wav")));
+    let only_epub = configured_input(
+        root.path(),
+        "epub",
+        serde_json::json!({"epub": {}}),
+        vec![chapter("index.md", &content)],
+    );
+    let output = run_audio(&only_epub, &root.path().join("missing.sf2"));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(tree(&media).len(), 2); // marker and PNG
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("score.mid"));
+}
+
+#[test]
+fn test_lifecycle_multipage_shrink_preserves_nested_sentinel() {
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir(root.path().join("src")).unwrap();
+    let long = format!(
+        "(score (part :piano {}))",
+        "(measure (note c4 :w)) ".repeat(96)
+    );
+    let media = root.path().join("src/fermata-media");
+    let output = run(
+        &[],
+        &input(
+            root.path(),
+            "html",
+            vec![chapter("index.md", &fence(&long))],
+        ),
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let old = tree(&media);
+    let pages = old
+        .keys()
+        .filter(|p| p.extension().is_some_and(|e| e == "png"))
+        .count();
+    assert!(pages > 1, "expected multiple pages, got {pages}");
+    let folder = fs::read_dir(&media)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.is_dir())
+        .unwrap();
+    fs::write(folder.join("sentinel.txt"), b"keep").unwrap();
+    let short = run(
+        &[],
+        &input(
+            root.path(),
+            "html",
+            vec![chapter("index.md", &fence(SCORE))],
+        ),
+    );
+    assert!(
+        short.status.success(),
+        "{}",
+        String::from_utf8_lossy(&short.stderr)
+    );
+    assert_eq!(fs::read(folder.join("sentinel.txt")).unwrap(), b"keep");
+    assert!(!folder.join("page-1.png").exists());
+    assert_eq!(tree(&media).len(), 5);
 }

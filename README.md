@@ -76,7 +76,11 @@ after = ["epub-image-paths"]
 
 The order matters. The plugin emits chapter-relative links for both renderers. The existing OTH helper can finish processing earlier image references before the score links are introduced. In a standalone book without that helper, omit the `after` line.
 
-Keep the source Markdown in version control and ignore the generated `src/fermata-media/` directory. Use a fresh build tree for publication. The prototype replaces files when their bytes change and does not remove old directories when examples are edited. A stale file can otherwise be copied into a later HTML build.
+Keep the source Markdown in version control and ignore the generated `src/fermata-media/` directory and the book-root `.mdbook-fermata.lock`, `.mdbook-fermata-transaction/` and `.mdbook-fermata-prepare-*/` coordination paths. Use a named relative source directory without symlinks. The plugin records its owned files in `src/fermata-media/.mdbook-fermata.md`. mdBook 0.5.4 excludes Markdown from copied static assets.
+
+Each build renders the requested scores afresh. The plugin stages a complete generation and preserves unrelated regular files and their permissions. It refuses modified owned files, conflicting destinations and symlinks. Remove or reconcile a modified owned file deliberately before retrying. Removing a score or disabling audio removes its obsolete owned assets. With HTML enabled, both renderer passes prepare the same downloads and optional audio. An EPUB-only book generates images without requiring a SoundFont.
+
+Serialize whole `mdbook build` invocations for the same book. The plugin lock covers its own publication work, and mdBook copies assets after the plugin exits. An interrupted swap is recovered on the next invocation when the journal and recorded files validate. A cleanup warning means the new generation committed and the next run can finish cleanup. If a journal or path is unrecognized, inspect and preserve its contents before manual recovery. Live preview and watch workflows remain unqualified.
 
 ## Before adopting it
 

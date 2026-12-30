@@ -34,3 +34,8 @@ rustc-ice-*.txt
 /examples/engraving/book/
 /examples/engraving/src/figures/
 /examples/engraving/src/fermata-media/
+
+# Plugin coordination files live outside the book source tree.
+/examples/engraving/.mdbook-fermata.lock
+/examples/engraving/.mdbook-fermata-transaction/
+/examples/engraving/.mdbook-fermata-prepare-*/

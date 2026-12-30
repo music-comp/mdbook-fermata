@@ -921,6 +921,7 @@ name = "mdbook-fermata"
 version = "0.0.1"
 dependencies = [
  "anyhow",
+ "fd-lock",
  "fermata",
  "mdbook-preprocessor",
  "midly",

@@ -107,3 +107,25 @@ pub(crate) fn html_attribute(text: &str) -> String {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_closed_fence_requires_matching_complete_delimiter() {
+        for input in [
+            "",
+            "`",
+            "~~~",
+            "~~~text\nbody",
+            "~~~text\n```",
+            "~~~text\n~~",
+            "~~~text\n~~~ extra",
+        ] {
+            assert!(!closed_fence(input), "{input:?}");
+        }
+        assert!(closed_fence("~~~text\nbody\n~~~~\n"));
+        assert!(closed_fence("```text\nbody\n  ```\r\n"));
+    }
+}
