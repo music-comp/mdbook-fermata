@@ -17,7 +17,7 @@ Read the [assessment and design](artifacts/assessment.md) for the tested combina
 ## Scope and decisions
 
 - Current authority covers assessment, local planning and a copy of the audit. The source checkout is unchanged at `bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3`. Future source work awaits Duncan's go-ahead. No upstream edits, merge, push, tag, release or publication is authorized here.
-- I recommend **0.1.0** for the first public version. The private PoC declares 0.0.1. Confirm the release number, key policy and supported platforms with Duncan before making those commitments. Use mdBook and mdbook-epub 0.5.4 as the first verified host pair. Document only tested combinations.
+- Duncan confirmed **0.1.0** for the first plugin release. The private PoC still declares 0.0.1. Address the [upstream Fermata key policy](arc01-working-example/arc-plan.md#proposed-fermata-api) first. The API design and supported platforms remain proposed. Use mdBook and mdbook-epub 0.5.4 as the first verified host pair. Document only tested combinations.
 - Retain self-contained scores, chapter-relative media, accessible labels and optional local FluidSynth. Plotters illustrates a separate teaching figure. Additional fence languages, arbitrary renderer support, EPUB playback/download hosting, bundled SoundFonts, automatic edits to OTH and prebuilt binary distribution are outside the proposed release.
 
 ## Roadmap
@@ -45,4 +45,5 @@ Default CDC + CC. Sofie is planning with Duncan. No implementer has been assigne
 
 ## Version history
 
+- v1.1 · 2026-12-30 · Duncan selected 0.1.0 and requested an upstream policy proposal before plugin work. No source change or publication authorized.
 - v1.0 · 2026-12-30 · Initial roadmap grounded in the unreleased PoC, four dependency combinations and a temporary Cargo example rehearsal. Planning and archival copy only.
