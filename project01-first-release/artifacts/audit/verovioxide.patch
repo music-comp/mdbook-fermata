@@ -1,0 +1,123 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index d2022ef..519a28a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,7 +13,7 @@ version = "0.3.0"
+ edition = "2024"
+ rust-version = "1.85"
+ license = "Apache-2.0"
+-repository = "https://github.com/oxur/verovioxide"
++repository = "https://github.com/music-comp/verovioxide"
+ keywords = ["mei", "music", "notation", "verovio", "musicxml"]
+ categories = ["multimedia::encoding", "parsing"]
+ 
+diff --git a/README.md b/README.md
+index c4a5880..cef8b7d 100644
+--- a/README.md
++++ b/README.md
+@@ -47,7 +47,7 @@ verovioxide-sys = { version = "0.3", features = ["prebuilt"] }
+ 
+ Prebuilt binaries are available for:
+ 
+-- macOS (x86_64, aarch64)
++- macOS (aarch64)
+ - Linux (x86_64, aarch64)
+ - Windows (x86_64 MSVC)
+ 
+@@ -450,7 +450,7 @@ let voxide = Toolkit::with_resource_path(Path::new("/path/to/verovio/data"))?;
+ Clone with submodules:
+ 
+ ```bash
+-git clone --recursive https://github.com/oxur/verovioxide.git
++git clone --recursive https://github.com/music-comp/verovioxide.git
+ cd verovioxide
+ ```
+ 
+@@ -565,14 +565,14 @@ This project is licensed under the Apache License 2.0.
+ 
+ [logo]: assets/images/logo/v1-x250.png
+ [logo-large]: assets/images/logo/v1.png
+-[build]: https://github.com/oxur/verovioxide/actions/workflows/ci.yml
+-[build-badge]: https://github.com/oxur/verovioxide/actions/workflows/ci.yml/badge.svg
++[build]: https://github.com/music-comp/verovioxide/actions/workflows/ci.yml
++[build-badge]: https://github.com/music-comp/verovioxide/actions/workflows/ci.yml/badge.svg
+ [crate]: https://crates.io/crates/verovioxide
+ [crate-badge]: https://img.shields.io/crates/v/verovioxide.svg
+ [docs]: https://docs.rs/verovioxide/
+ [docs-badge]: https://img.shields.io/badge/rust-documentation-blue.svg
+-[tag-badge]: https://img.shields.io/github/tag/oxur/verovioxide.svg
+-[tag]: https://github.com/oxur/verovioxide/tags
++[tag-badge]: https://img.shields.io/github/tag/music-comp/verovioxide.svg
++[tag]: https://github.com/music-comp/verovioxide/tags
+ 
+ [simple-screenshot]: assets/images/screenshots/simple-example.png
+ [twinkle-screenshot]: assets/images/screenshots/twinkle-example.png
+diff --git a/crates/verovioxide-sys/Cargo.toml b/crates/verovioxide-sys/Cargo.toml
+index 21ee61a..07f78d2 100644
+--- a/crates/verovioxide-sys/Cargo.toml
++++ b/crates/verovioxide-sys/Cargo.toml
+@@ -17,7 +17,7 @@ default = ["bundled"]
+ # Compile Verovio C++ library from source (slower first build, but works everywhere)
+ bundled = []
+ # Download pre-built Verovio library from GitHub releases (fast, but limited platforms)
+-# Supported: x86_64-apple-darwin, aarch64-apple-darwin, x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc
++# Supported: aarch64-apple-darwin, aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc
+ prebuilt = []
+ # Force a fresh recompilation of the Verovio C++ library, bypassing the cache.
+ # Use with: cargo build --features force-rebuild
+diff --git a/crates/verovioxide-sys/build.rs b/crates/verovioxide-sys/build.rs
+index 2ae320f..6724246 100644
+--- a/crates/verovioxide-sys/build.rs
++++ b/crates/verovioxide-sys/build.rs
+@@ -61,12 +61,12 @@ fn get_download_url() -> String {
+ 
+ /// verovioxide release version for prebuilt binaries.
+ /// This should match the crate version when prebuilt binaries are available.
+-const VEROVIOXIDE_VERSION: &str = "0.1.0";
++const VEROVIOXIDE_VERSION: &str = "0.3.0";
+ 
+ /// Base URL for GitHub releases.
+ fn get_release_base_url() -> String {
+     format!(
+-        "https://github.com/oxur/verovioxide/releases/download/v{}",
++        "https://github.com/music-comp/verovioxide/releases/download/{}",
+         VEROVIOXIDE_VERSION
+     )
+ }
+@@ -93,7 +93,6 @@ fn get_prebuilt_lib_name(target: &str) -> String {
+ 
+ /// Supported targets for prebuilt binaries.
+ const SUPPORTED_TARGETS: &[&str] = &[
+-    "x86_64-apple-darwin",
+     "aarch64-apple-darwin",
+     "x86_64-unknown-linux-gnu",
+     "aarch64-unknown-linux-gnu",
+@@ -426,6 +425,9 @@ fn download_file(url: &str, dest: &std::path::Path) -> Result<(), String> {
+ 
+     let data = response
+         .into_body()
++        // The 0.3.0 Windows archive is 130 MiB. The default cap is 10 MiB.
++        .with_config()
++        .limit(160 * 1024 * 1024)
+         .read_to_vec()
+         .map_err(|e| format!("Failed to read download response: {}", e))?;
+ 
+@@ -585,8 +587,16 @@ fn main() {
+     if prebuilt_enabled {
+         match download_prebuilt() {
+             Ok(lib_path) => {
+-                let lib_dir = lib_path.parent().expect("library path has no parent");
+-                emit_link_directives(lib_dir);
++                // The release asset name includes the version and target. Give the
++                // linker its conventional name without overwriting the bundled cache.
++                let name = if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
++                    "verovio.lib"
++                } else {
++                    "libverovio.a"
++                };
++                std::fs::copy(&lib_path, out_dir.join(name))
++                    .expect("failed to stage the verified Verovio archive");
++                emit_link_directives(&out_dir);
+                 return;
+             }
+             Err(e) => {

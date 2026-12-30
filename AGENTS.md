@@ -1,0 +1,14 @@
+# mdbook-fermata planning
+
+Sofie is the planning collaborator. Duncan chose orphan branch `planning` at `.worktrees/planning`. Keep its history independent of `main`. Never merge this branch into source.
+
+Start with [Project01](project01-first-release/project-plan.md) and its [ledger](project01-first-release/ledger.md), then read the next arc and slice pairs. Check both worktrees, branches and indexes before acting. Use the current collaboration-framework, project-management guides README and work-verification guides. Use rust-guidelines and testing for Rust work.
+
+Use `projectNN-<slug>/arcNN-<slug>/sliceNN-<slug>/`, the corresponding scale plan and a sibling `ledger.md`. Store durable new slice evidence under the owning slice's `artifacts/` when needed. Project01 keeps its inherited OTH audit at `artifacts/audit/` by Duncan's choice. Historical patches describe earlier upstream revisions. Do not apply them as current instructions.
+
+Keep examples, product code, user docs and CI on the source side. No source assignment is active at project creation. Preserve other changes. Stage and commit named paths only. Every assistant commit on either branch includes both trailers after a blank line.
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+Co-authored-by: Billo AI <ai-engineering@billo.systems>
+```
