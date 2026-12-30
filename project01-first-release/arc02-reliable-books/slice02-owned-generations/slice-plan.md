@@ -13,3 +13,5 @@ Artifacts: no new durable supporting file expected. CC intake/return/logs in `/p
 ## Assignment history
 
 Initial draft cc-prompt.md prepared 2026.12.30, pending protocol qualification before first issue. Oversight audio module assignment was issued in the owning Arc02 plan after Arc01 qualification and produced 90dd160. No implementation refinement pass yet; preserve initial prompt after issue and five-refinement cap.
+
+2026.12.30 · Current assignment `cc-prompt-iteration01.md`, first repair after actual initial candidate ffc748d. R01/S01/S03: legitimately partial staged-file digest blocks recovery. Primary agreed complete stage+journal in private TempDir, atomic publication to fixed transaction only after validation; unknown orphan prepares untouched and nonblocking. Source transfer held for correction review.
