@@ -49,16 +49,18 @@ epub-version = 3
 
 Put the score fence in a chapter listed in `src/SUMMARY.md`. Run `mdbook build` from the book root. With both renderers enabled, open `book/html/index.html` or the EPUB in `book/epub/`. For HTML alone, omit both output sections to use mdBook's default renderer.
 
+If another preprocessor rewrites image paths, run it before `mdbook-fermata`. The plugin already makes score links relative to each chapter.
+
 ## Build the included example
 
-From the checkout or unpacked source package, put mdBook and mdbook-epub on `PATH`. The example uses Cargo to run this copy of the preprocessor. It works with a custom `CARGO_TARGET_DIR` and needs no installed plugin.
+Run these commands from the checkout or unpacked source package. The sample book uses Cargo to run the local plugin. It needs mdBook and mdbook-epub on `PATH` and one of Helvetica, Arial, Liberation Sans or DejaVu Sans installed.
 
 ```sh
 cargo run --locked --example partials
 mdbook build examples/engraving
 ```
 
-The first command draws a separate Plotters figure showing why partials 17 and 18 are the first adjacent pair less than a semitone apart. Install Helvetica, Arial, Liberation Sans or DejaVu Sans for the labels. The second command builds the root lesson, the nested fourths study and the figure. Open `examples/engraving/book/html/index.html` or the book in `examples/engraving/book/epub/`.
+Open `examples/engraving/book/html/index.html` or the EPUB in `examples/engraving/book/epub/`. The “Four notes, three fourths” chapter shows the example above.
 
 ## Scores and descriptions
 
@@ -118,21 +120,9 @@ Run one `mdbook build` at a time per book. The plugin locks its update, but mdBo
 
 mdBook runs the preprocessor with JSON on standard input. Only the completed book goes to standard output. Diagnostics go to standard error. Run `mdbook-fermata --help` or `mdbook-fermata --version` for standalone information. The `supports` command exits with status 0 for `html` and `epub`, and 1 for other renderer names.
 
-## Using an EPUB path helper
-
-If an existing `epub-image-paths` preprocessor rewrites image paths, let it finish first. The score links are already relative to each chapter. Add the ordering constraint inside your existing plugin section.
-
-```toml
-[preprocessor.fermata]
-command = "mdbook-fermata"
-after = ["epub-image-paths"]
-```
-
-This order was tested in a copy of Open Tone Harmony with mdBook and mdbook-epub 0.5.4 and mdbook-mermaid 0.17.1. Version 0.17.1 warned that it was built against mdBook 0.5.0, but both formats built successfully. The older mdbook-mermaid 0.16.2 failed on that host’s input. Books without this helper can omit the `after` line.
-
 ## Check a source build
 
-Run these commands from the project root. The last command uses `cargo-llvm-cov` 0.9.4 and the Rust `llvm-tools-preview` component. It measures the plugin, including the executable exercised by the protocol tests. The separate chart example, dependencies and native renderer are outside that percentage.
+Run these commands from the project root. The last command uses `cargo-llvm-cov` 0.9.4 and the Rust `llvm-tools-preview` component. It measures the plugin, including the executable exercised by the protocol tests. The measurement excludes examples, dependencies and the native renderer.
 
 ```sh
 cargo fmt --all -- --check
