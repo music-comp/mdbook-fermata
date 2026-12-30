@@ -17,7 +17,14 @@ Play D⟨4⟩ one note at a time, then sound all four notes together.
 
 The words after `fermata` describe the music for readers using a screen reader. A bare fence also works. Use a standalone fence with a complete score. Put listening prompts outside it.
 
-Use the explicit `(time 4 4)` and `(clef :treble)` forms. With the tested Fermata revision, a measure written with `:time (4 4) :clef :treble` can appear identical while inheriting a C major declaration in its MusicXML. The example above makes no key claim.
+Use the explicit `(time 4 4)` and `(clef :treble)` forms. The plugin uses Fermata 0.3.1 with the ExplicitOnly key policy. An omitted key makes no declaration and does not cancel an earlier key. An explicit key, including C major, is preserved.
+
+To edit a downloaded score with the Fermata 0.3.1 CLI, use the same policy for import and recompilation.
+
+```sh
+fermata import --key-policy explicit-only score.musicxml -o score.fm
+fermata compile --key-policy explicit-only score.fm -o edited.musicxml
+```
 
 ## Build locally
 
@@ -47,7 +54,7 @@ Open [the first example](examples/engraving/book/html/index.html), [the D⟨4⟩
 [mdBook preprocessors](https://rust-lang.github.io/mdBook/for_developers/preprocessors.html) receive the book before its format-specific renderers run. Like [mdbook-mermaid](https://github.com/badboy/mdbook-mermaid), the plugin recognises a named fence. It generates static assets during the build, so reading the notation requires no JavaScript.
 
 1. [Fermata](https://github.com/music-comp/fermata) parses the score and emits MusicXML. Preserve that file as the reader's editable copy.
-2. [Verovioxide](https://github.com/music-comp/verovioxide) loads precisely that MusicXML, engraves a PNG per page and exports Standard MIDI. No re-entry of pitches is necessary.
+2. [Verovioxide](https://github.com/music-comp/verovioxide) 0.4.0 loads precisely that MusicXML and engraves a PNG per page. The plugin reconciles the native MIDI export with the score’s declared keys, including later changes. MIDI supports major and minor key signatures, including Ionian and Aeolian equivalents. Other modes remain in MusicXML and have no MIDI key event. Explicit signatures beyond seven sharps or flats, or ambiguous track or timeline mappings, are rejected. Scores with explicit keys require one rendered track per part. Repeats or other playback expansion can produce an ambiguous timeline and be rejected. The MIDI reconciliation preserves performance events and their timing. An end-of-track marker may move later to accommodate a trailing key declaration.
 3. For HTML, the preprocessor links the MusicXML and MIDI and optionally uses FluidSynth to make a WAV from that MIDI. The browser can play the WAV without a MIDI synthesizer. EPUB embeds only the page images and alt text.
 4. A separate [Plotters example](examples/partials.rs) creates an SVG master and a double-resolution PNG before mdBook starts. It exercises a second kind of illustration without adding plotting dependencies to the plugin binary.
 

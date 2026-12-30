@@ -9,8 +9,8 @@ anyhow = "1"
 serde_json = "1"
 mdbook-preprocessor = "=0.5.4"
 pulldown-cmark = { version = "0.13", default-features = false }
-fermata = { git = "https://github.com/music-comp/fermata", rev = "fe33a126ef54a0f4a19b4288596b0246a458dfcf" }
-verovioxide = "=0.3.0"
+fermata = "=0.3.1"
+verovioxide = "=0.4.0"
 sha2 = "0.10"
 midly = { version = "0.5", default-features = false, features = ["std"] }
 tempfile = "3"

@@ -4,6 +4,11 @@ use sha2::{Digest, Sha256};
 use std::{env, fs, io, path::Path, process::Command};
 use verovioxide::{FooterMode, HeaderMode, Options, Png, Toolkit};
 
+mod midi;
+
+#[cfg(test)]
+mod fidelity_tests;
+
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     if let [verb, renderer] = args.as_slice()
@@ -94,7 +99,8 @@ fn save(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
 }
 
 fn engrave(score: &str, alt: &str, root: &Path, path: &Path, renderer: &str) -> Result<String> {
-    let xml = fermata::compile(&fermata::parse(score)?, fermata::CompileOptions::default())?;
+    let ir = fermata::lang::compile_with_key_policy(score, fermata::KeyPolicy::ExplicitOnly)?;
+    let xml = fermata::musicxml::emit(&ir)?;
     let mut tk = Toolkit::new()?;
     tk.set_options(
         &Options::builder()
@@ -133,13 +139,13 @@ fn engrave(score: &str, alt: &str, root: &Path, path: &Path, renderer: &str) -> 
     }
     if html {
         save(&dir, "score.musicxml", xml.as_bytes())?;
-        let scratch = tempfile::tempdir()?;
-        let midi = scratch.path().join("score.mid");
-        tk.render_to_midi_file(&midi)?;
-        let bytes = fs::read(&midi)?;
+        let bytes = midi::render(&tk, &ir)?;
         midly::Smf::parse(&bytes).context("invalid MIDI export")?;
         save(&dir, "score.mid", &bytes)?;
         if let Some(sf) = env::var_os("FERMATA_SOUNDFONT") {
+            let scratch = tempfile::tempdir()?;
+            let midi = scratch.path().join("score.mid");
+            fs::write(&midi, &bytes)?;
             let wav = scratch.path().join("preview.wav");
             let result = Command::new("fluidsynth")
                 .args(["-ni", "-q", "-F"])
