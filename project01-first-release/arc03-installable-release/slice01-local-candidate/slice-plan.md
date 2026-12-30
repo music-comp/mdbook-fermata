@@ -1,6 +1,6 @@
 # Local candidate slice
 
-Draft until exact Arc02 accepted source SHA is recorded here. Primary oversight is sole source/index writer for this slice, CC independently reviews installed-book workflow and audience notes without source edits, CDC independently checks source/archive/crate and accepts. Existing Autonomous role/model approval remains; no additional context or remote action. Exact handoff must serialize source ownership from CC before edits.
+Locally accepted at a7ae62e5d47de33c722916675fb4e50bd9001ee2 from corrected Arc02 baseline 40d8fdeb1aca34cbca2544e4b8d33704f0c9807f. Hosted CI/public acceptance remain pending. Primary oversight is sole source/index writer for this slice, CC independently reviews installed-book workflow and audience notes without source edits, CDC independently checks source/archive/crate and accepts. Existing Autonomous role/model approval remains; no additional context or remote action. Exact handoff must serialize source ownership from CC before edits.
 
 Permitted primary source paths: Cargo.toml/Cargo.lock for 0.1.0 metadata/rust-version/publish/package policy only, README.md, CHANGELOG.md, NOTICE, source AGENTS.md routing, .github/workflows/ci.yml or existing CI owner path, examples/partials.rs for verified portable font fallback/fallible allocation and directly affected tests. Existing LICENSE is inspected/preserved unless actual correction is required and reported. No protocol/media/music change without explicit CDC coordination/reverification. Notes draft is on planning artifacts/release-notes.md, CDC writer only.
 
@@ -10,4 +10,6 @@ Artifacts: no new durable supporting file expected beyond the already requested 
 
 ## Assignment history
 
-Initial draft prepared 2026.12.30, unissued pending Arc02 actual acceptance and source/index handoff. Primary may prepare drafts in existing scratch within recorded prospective scope; no source release mutation is issued by this draft.
+Initial draft prepared 2026.12.30 at planning 83910d5. Primary reviewed the packet and prepared only scratch drafts until CDC direct-message authority after corrected Arc02 technical acceptance at 40d8fde and CC clean source/index handoff. The original cc-prompt.md remains the historical draft verbatim. Its required Arc02 closing records were still being written at handoff; actual source/review/repair/ledger and direct evidence were read instead, as disclosed in primary arc03-return.md. No claim of pre-edit reading nonexistent records is made. Oversight explicitly allowed technical transfer before finishing paperwork. No implementation repair iteration was needed in Arc03.
+
+Source author returned clean a7ae62e with eight permitted release paths. CC independently installed/reviewed actual package/example/notes and returned no material finding. CDC independently reviewed exact Git archive and actual crate with separate targets, then accepted local slice criteria. See closing-report.md and cdc-verification.md. No hosted CI, tag or public action occurred.

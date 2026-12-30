@@ -1,0 +1,9 @@
+# Project01 local retrospective
+
+2026.12.30 · CDC synthesized all three arc retrospectives against actual source, assignment history, failed runs and independent final distributions. Five coherent slices delivered the local workflow without evidence-only arcs or upstream edits. Consolidating registry adoption around the actual native later-key omission retained every original musical criterion. Explicit module/index boundaries allowed primary MIDI/audio authorship while preserving independent CDC review.
+
+The strongest corrections came from consumed artifacts. An unchanged chart binary exposed stale compile-time archive paths. A real partial staged-file reproduction exposed recovery failure despite ordinary green suites. A built non-Git archive exposed package leakage despite .gitignore. Raw LCOV reconciliation exposed a supplementary test-helper denominator inclusion despite a passing standard report. Each observation retained its original evidence and received a bounded correction or accurate attribution.
+
+Independent CC installation/audience review usefully differed from primary source checks and CDC archive/crate checks. Real phone/keyboard/EPUB readers and disposable OTH tested composition beyond unit assertions. Honest late reads, verifier launch errors and technical handoff before finished prose are recorded rather than retroactively normalized. These observations support keeping source/target and acceptance populations explicit; they do not establish a general productivity or framework claim.
+
+All local child retrospectives are complete. The project remains locally ready, with primary final planning review, hosted platform proof and Duncan's acceptance/public release still pending. Re-enter P05/P07 only under separate authority. No publication outcome is claimed.

@@ -1,6 +1,6 @@
 ---
 project: project01-first-release
-status: active
+status: local-ready-awaiting-review
 depends-on: ["Fermata 0.3.1 registry release", "Verovioxide 0.4.0 registry stack for final qualification"]
 blocks: ["mdbook-fermata first public release"]
 related: ["music-comp/fermata", "music-comp/verovioxide", "Open Tone Harmony"]
@@ -18,11 +18,11 @@ Read the [assessment and design](artifacts/assessment.md) for the tested combina
 
 Duncan authorized whole-project Autonomous Mode on 2026.12.30: “Okay, back to mdbook-fermata ... :-D Let's update Project01 to use the newly released Fermata 0.3.1 and get started. Same Autonomous Mode setup, with you overseeing CDC and CC. Prepare 0.1.0 for release and pause before publishing.” This supersedes the earlier planning-only hold below. Deliver all three arcs through independently checked local 0.1.0 readiness, then pause. No push, merge, publication, other-repository mutation or hosted CI is authorized; P07 stays behind separate approval.
 
-Current source is clean dedicated branch `project01-first-release` at bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3. Existing orphan planning worktree began at 4ce9d94. CDC is sole planning/index writer and independent implementation reviewer. CC is sole source writer through Arcs01–02 except primary oversight's assigned src/midi.rs adapter and src/audio.rs module; primary oversight owns Arc03 source/package/CI/release work and final composition. Serialize source handoffs and check exact candidate/archive inputs; use separate scratch/target homes under `/private/tmp/mdbook-fermata-01.nh8iSvu0/`, CDC under `cdc/`.
+Current source is clean dedicated branch `project01-first-release` at a7ae62e5d47de33c722916675fb4e50bd9001ee2. Main remains bf2e2bdbe9aa58f1540d7dce58951d67d7ac18d3. Local preparation is technically complete; primary final planning review, P05 hosted platform CI and P07 Operator/release acceptance remain open. No remote action or local tag has occurred. Existing orphan planning worktree began at 4ce9d94. CDC is sole planning/index writer and independent implementation reviewer. CC is sole source writer through Arcs01–02 except primary oversight's assigned src/midi.rs adapter and src/audio.rs module; primary oversight owns Arc03 source/package/CI/release work and final composition. Serialize source handoffs and check exact candidate/archive inputs; use separate scratch/target homes under `/private/tmp/mdbook-fermata-01.nh8iSvu0/`, CDC under `cdc/`.
 
 Approved requested role settings carried forward from Duncan: CDC OpenAI Sol 6.1 High, CC OpenAI Luna 6 High, primary Sofie oversight. Backend identity is unverified. Two-contributor arrangement with independent primary oversight of CDC-authored higher-scale planning. No CRC or new agent. Routine assignments/reviews proceed directly CDC↔CC with primary oversight informed. Required independent review, named commits with both trailers and CDC retrospectives apply at every closing scale. No repeated Duncan approval for routine sequencing.
 
-First issue remains the scoped Cargo-layout migration on the old lock. Then adopt released Fermata 0.3.1 with ExplicitOnly and released Verovioxide 0.4.0, retaining the original no-key assertion and all planned fidelity, reliability, native, accessibility and package checks. Published availability does not itself qualify their composition.
+The scoped Cargo-layout migration, registry Fermata 0.3.1 ExplicitOnly/Verovioxide 0.4.0 adoption and all local musical, reliability, native, reader and package checks have completed. Primary owns the frozen source candidate and external gate routing; CC has completed independent read-only installation/notes review; CDC maintains local review records. See [local closing report](closing-report.md) and [independent reconciliation](cdc-verification.md). No new source assignment is active.
 
 ## Historical scope and decisions
 
@@ -35,10 +35,10 @@ First issue remains the scoped Cargo-layout migration on the old lock. Then adop
 | Arc | Usable result and destination | Prerequisites and status |
 |---|---|---|
 | [01 · Working example](arc01-working-example/arc-plan.md) | One Cargo-native demo in the source repository, then faithful output on registry dependencies | Closed at 28c8fdf after registry/native/key/book/audio composition. |
-| [02 · Reliable books](arc02-reliable-books/arc-plan.md) | A book author can rebuild, edit and publish without broken references, stale audio or partial media. Implement in the plugin, its tests and usage docs. | Planned. Work from the first demo and accepted musical contract. Sequence fence/protocol behavior and empty-score rejection, owned media and recovery, then multi-format book tests and accessibility. |
-| [03 · Installable release](arc03-installable-release/arc-plan.md) | A stranger installs the packaged binary, builds an unrelated book and verifies the release. Deliver the manifest, CI, docs, changelog and approved public artifacts. | Planned. Use accepted Arc01 and Arc02 together. Sequence package and installed-consumer checks, then exact-commit CI and separately approved publication. |
+| [02 · Reliable books](arc02-reliable-books/arc-plan.md) | A book author can rebuild, edit and publish without broken references, stale audio or partial media. Implement in the plugin, its tests and usage docs. | Closed technically at 40d8fde, including one material interrupted-preparation repair and actual reader/OTH/HTML/EPUB composition. |
+| [03 · Installable release](arc03-installable-release/arc-plan.md) | A stranger installs the packaged binary, builds an unrelated book and verifies the release. Deliver the manifest, CI, docs, changelog and approved public artifacts. | Local endpoint closed at a7ae62e after actual crate/install/notes checks. Hosted exact-main CI and separately approved publication remain project gates. |
 
-Plan later arcs in detail after reviewing the preceding result. The **first usable increment** is the two-command example on the present dependency graph. It can land independently of the upstream release. No slice is closed at the execution-opening cutoff.
+Plan later arcs in detail after reviewing the preceding result. The **first usable increment** is the two-command example on the present dependency graph. It can land independently of the upstream release. No slice was closed at the historical execution-opening cutoff; all five local slices now have technical closes and retrospectives.
 
 ## Later delivery checks
 
@@ -64,8 +64,10 @@ Historical planning-only workflow at initial creation: CDC + CC, with no impleme
 
 - v1.4 · 2026-12-30 · Prospective Arc02 policy detailed after primary review, retaining complete-generation ownership/recovery, EPUB-only handling and exact structural validation scope. Audience release-note draft requested for later handoff at artifacts/release-notes.md. Arc03 remains local readiness only, with no tag before separately authorized green hosted main CI.
 
-- v1.5 · 2026-12-30 · Arc01 qualified at 28c8fdf; Arc02 protocol/input issued and separate prospective audio module preparation assigned to oversight. Actual85.52% interim coverage and archive-package allowlist gap retained for later gates. Arc03 primary source author will receive independent CC install/notes review plus CDC acceptance.
+- v1.5 · 2026-12-30 · Arc01 qualified at 28c8fdf; Arc02 protocol/input issued and separate prospective audio module preparation assigned to oversight. Actual 85.52% interim coverage and archive-package allowlist gap retained for later gates. Arc03 primary source author will receive independent CC install/notes review plus CDC acceptance.
 
 - v1.6 · 2026-12-30 · Arc02 protocol independently accepted; full lifecycle issued at 14:43 CST against 90dd160. Ownership/recovery/audio and final reader controls retained. Supported release workflow is mdbook build, no caching/watch guarantee. Host/compiler requirements are separately qualified by Arc03.
 
 - v1.7 · 2026-12-30 · Prospective Arc03 source packet prepared while lifecycle executes, with primary source ownership, CC read-only installed/notes review and CDC independent distribution acceptance. No local tag; hosted platform/main CI and P07 remain post-approval.
+
+- v1.8 · 2026-12-30 · All three arcs locally qualified through a7ae62e. Actual crate SHA256 b2aa35612a7ccfbabc45aa2ce623786aa3f7e1ec8b67bb94e28295ca9c0732a9, independent archive/crate/install/notes checks and corrected production coverage recorded. P01 final planning review, P05 hosted matrix and P07 acceptance/public verification remain open. No tag or remote action.

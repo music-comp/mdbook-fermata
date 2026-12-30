@@ -1,6 +1,6 @@
 # Arc03 · Installable local 0.1.0 candidate
 
-Planned after accepted Arc02 composition. Primary oversight owns source metadata/CI/package/docs/example-font work. CC becomes an independent installed-book and audience-notes reviewer, read-only source plus scratch evidence. CDC independently reviews actual source/archive/crate and accepts the slice/arc; primary reviews CDC-authored planning with Operator acceptance still separate. Existing selected contexts/settings remain, no new agents.
+Closed at the local technical endpoint a7ae62e after accepted Arc02 40d8fde and independent archive/crate/install composition. Primary oversight owns source metadata/CI/package/docs/example-font work. CC becomes an independent installed-book and audience-notes reviewer, read-only source plus scratch evidence. CDC independently reviews actual source/archive/crate and accepts the slice/arc; primary reviews CDC-authored planning with Operator acceptance still separate. Existing selected contexts/settings remain, no new agents.
 
 ## One coherent slice and endpoint
 

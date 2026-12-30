@@ -12,3 +12,7 @@ Keep examples, product code, user docs and CI on the source side. No source assi
 Co-authored-by: Codex <noreply@openai.com>
 Co-authored-by: Billo AI <ai-engineering@billo.systems>
 ```
+
+## Current local hold · 2026.12.30
+
+Project01 local preparation is complete at source a7ae62e. All three arcs have local technical closes. No source assignment is active. Read the project closing report and ledger for P01 primary final review, P05 hosted matrix and P07 acceptance/public verification, which remain open. Primary owns the frozen candidate and future external gate routing; CC independent install/notes review is complete; CDC owns planning. No tag, push, merge, hosted CI or publication is authorized at this hold.

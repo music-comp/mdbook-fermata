@@ -1,6 +1,6 @@
 # Arc02 · Reliable books
 
-Active after accepted Arc01 at 28c8fdf; protocol/input slice accepted and owned-generation slice issued. Deliver an author workflow that validates complete score fences, publishes only intended reader assets and survives edits/failures without losing unrelated files. Preserve the accepted XML/MIDI intent and native adapter. CC owns source implementation; CDC independently reviews; primary oversight independently exercises real Chrome/EPUB.js, external nested book and disposable OTH integration. No manuscript/upstream changes.
+Closed technically at 40d8fde after both slices and independent composition. Initial execution began after accepted Arc01 at 28c8fdf. Deliver an author workflow that validates complete score fences, publishes only intended reader assets and survives edits/failures without losing unrelated files. Preserve the accepted XML/MIDI intent and native adapter. CC owns source implementation; CDC independently reviews; primary oversight independently exercises real Chrome/EPUB.js, external nested book and disposable OTH integration. No manuscript/upstream changes.
 
 ## Two usable slices
 
