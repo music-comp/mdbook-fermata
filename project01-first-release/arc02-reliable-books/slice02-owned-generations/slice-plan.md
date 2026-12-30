@@ -1,0 +1,15 @@
+# Slice02 · Owned generations and repeatable reader workflow
+
+Active initial assignment issued 2026.12.30 at 14:43 CST primary gate. Prepared against protocol c776b79 plus oversight-only audio module 90dd1606ed79ab8232dfcab5e2f03465b183f451; source project01-first-release. Deliver complete, safe book-media generations and robust optional audio, preserving accepted protocol, descriptions and musical/native behavior. CC owns lifecycle integration; oversight authored only src/audio.rs and its inline tests; CDC reviews both independently. Primary supplies final real reader/OTH/external-consumer checks.
+
+Allowed CC paths: src/main.rs, new cohesive src/media.rs/render.rs or equivalent private modules, affected Markdown/score helpers and unit/integration tests/fixtures, Cargo.toml/Cargo.lock only for explicit fd-lock 4.0.4 (already transitive) and serde derive if actual typed inventory needs it, README.md and .gitignore only for root-anchored example private-state ignores. No version/CI/package/example-chart changes, src/midi.rs or src/audio.rs edits. Report any helper interface problem to CDC/owning author. Serialize staging/commits with oversight. No remote/manuscript/upstream work.
+
+Binding design lives in the issued prompt and Arc02 plan: complete generation before commit; .md explicit ownership inventory atomic with assets; private same-filesystem stage/backup/OS lock outside book.src; preserved unowned regular data/modes and identity checks; conservative recovery; dual-output canonical asset union and EPUB-only images; no cross-build caching; no writes for identical freshly generated owned sets. Supported host workflow is mdbook build; live preview/watch is not qualified. New tool/font failures still fail closed even when an old valid preview exists.
+
+Author readiness: CDC read actual current main/protocol/source parsers, all process/fidelity tests and actual audio module. Registry mdBook HTML copier explicitly excludes .md and actual .md exclusion must be checked in real books. fd-lock 4.0.4 advisory semantics and RwLock interface inspected; no claim that it protects uncooperative writers or mdBook's post-exit copying. Exact staged/current/backup states, failure ordering and real negative/reader oracles are resolved below. Source/input scopes preserve all earlier musical/structural/label requirements; lifecycle code must not reintroduce skipped forms or guessed MIDI.
+
+Artifacts: no new durable supporting file expected. CC intake/return/logs in `/private/tmp/mdbook-fermata-01.nh8iSvu0/cc/arc02-slice02-return.md`; CDC review in cdc/. Oversight audio originals audio-module.log and synth-check remain existing scratch evidence. Test hooks are private narrowly scoped filesystem-operation seams, not a new public transaction API or general validator.
+
+## Assignment history
+
+Initial draft cc-prompt.md prepared 2026.12.30, pending protocol qualification before first issue. Oversight audio module assignment was issued in the owning Arc02 plan after Arc01 qualification and produced 90dd160. No implementation refinement pass yet; preserve initial prompt after issue and five-refinement cap.

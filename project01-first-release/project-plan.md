@@ -65,3 +65,5 @@ Historical planning-only workflow at initial creation: CDC + CC, with no impleme
 - v1.4 · 2026-12-30 · Prospective Arc02 policy detailed after primary review, retaining complete-generation ownership/recovery, EPUB-only handling and exact structural validation scope. Audience release-note draft requested for later handoff at artifacts/release-notes.md. Arc03 remains local readiness only, with no tag before separately authorized green hosted main CI.
 
 - v1.5 · 2026-12-30 · Arc01 qualified at 28c8fdf; Arc02 protocol/input issued and separate prospective audio module preparation assigned to oversight. Actual85.52% interim coverage and archive-package allowlist gap retained for later gates. Arc03 primary source author will receive independent CC install/notes review plus CDC acceptance.
+
+- v1.6 · 2026-12-30 · Arc02 protocol independently accepted; full lifecycle issued at 14:43 CST against 90dd160. Ownership/recovery/audio and final reader controls retained. Supported release workflow is mdbook build, no caching/watch guarantee. Host/compiler requirements are separately qualified by Arc03.

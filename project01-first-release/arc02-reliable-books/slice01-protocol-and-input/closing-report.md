@@ -1,0 +1,9 @@
+# Protocol slice close
+
+2026.12.30 · CC c776b7969bccc6d5d5182f19259685f24d80a2a3, current issued cc-prompt.md. Exact current handoff 90dd160 adds only unintegrated oversight audio.rs, reserved for next slice. CC named six paths: README.md, main.rs, markdown.rs, score.rs, fidelity_tests.rs and tests/protocol.rs. Both trailers present; dependencies/native module unchanged. Return at cc/arc02-slice01-return.md.
+
+S01–S05 done. Actual subprocess checks support/probes/help/version, malformed JSON/args/direct renderer, path escape, drafts, Unicode/unrelated content, nested/unclosed/long fences, skipped structural forms/zero parts and rest/tuplet positives. Whole-input prevalidation runs before files. Images/audio/download descriptions escape contexts separately and distinguish occurrences. Full descriptions in visible links are safe but verbose on phone; requested short-label improvement belongs next slice. Existing music/key tests retained. Source may compile for prevalidation and again for engraving; next generation pipeline deduplicates once per score.
+
+CC and independent CDC/oversight tests: 13 unit+7 subprocess pass, 1 prerequisite-gated audio test remains explicit; configured real audio passes separately. Format/strict Clippy/examples and real 0.5.4 HTML/EPUB layout pass. Primary actual labeled book validates double quotes/brackets/Unicode/ampersands and attempted attribute text, with preserved EPUB descriptions (proto-labels2.log, protocol-final*.log). CDC exact handoff archive uses unique cdc/arc02-slice01-target and tests/lint exit 0. Independent record supplies exact command/scope.
+
+No durable supporting artifact. Original intake/commands/failures in same CC scratch return/logs. Source book/marker/audio generation lifecycle is not claimed solved. Bubble-up retains recovery, safe ownership, robust audio, no-copy bookkeeping, reader validation and final coverage gates for next slice/Arc03. See retrospective.
