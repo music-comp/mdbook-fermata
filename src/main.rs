@@ -13,7 +13,7 @@ mod media;
 mod midi;
 mod score;
 
-use markdown::replace;
+use markdown::{FenceOptions, replace};
 
 #[cfg(test)]
 mod fidelity_tests;
@@ -126,9 +126,9 @@ fn main() -> Result<()> {
         }
         if let Some(path) = &chapter.path {
             let mut number = 0;
-            result = replace(&chapter.content, path, |source, alt| {
+            result = replace(&chapter.content, path, |source, options| {
                 number += 1;
-                generation.render(source, alt, path, renderer, number)
+                generation.render(source, options, path, renderer, number)
             })
             .map(|content| chapter.content = content);
         }
@@ -160,7 +160,7 @@ impl Generation {
     fn render(
         &mut self,
         score: &str,
-        alt: &str,
+        options: &FenceOptions,
         path: &Path,
         renderer: Renderer,
         number: usize,
@@ -211,12 +211,18 @@ impl Generation {
         };
         let depth = path.components().count().saturating_sub(1);
         let url = format!("{}{folder}", "../".repeat(depth));
-        let alt = if alt.is_empty() { "Music example" } else { alt };
+        let alt = options.alt_text.as_deref().unwrap_or("Music example");
         let label = markdown::markdown_text(alt);
         let mut md = String::new();
         for page in 1..=count {
             md.push_str(&format!(
                 "![{label}, page {page}]({url}/page-{page}.png)\n\n"
+            ));
+        }
+        if let Some(caption) = &options.caption {
+            md.push_str(&format!(
+                "*{}*\n\n",
+                markdown::markdown_text(caption.trim())
             ));
         }
         if renderer == Renderer::Html {
@@ -234,7 +240,7 @@ impl Generation {
 #[cfg(test)]
 fn engrave(
     score: &str,
-    alt: &str,
+    options: &FenceOptions,
     root: &Path,
     path: &Path,
     renderer: Renderer,
@@ -246,7 +252,7 @@ fn engrave(
         .flatten()
         .map(PathBuf::from);
     let mut generation = Generation::new(html, font);
-    let markdown = generation.render(score, alt, path, renderer, number)?;
+    let markdown = generation.render(score, options, path, renderer, number)?;
     for (name, data) in generation.files {
         let dest = root.join("fermata-media").join(name);
         if let Some(parent) = dest.parent() {
@@ -262,8 +268,9 @@ mod tests {
     use super::*;
     #[test]
     fn multiple_fences() -> Result<()> {
-        let input = "# D⟨4⟩\n\n~~~fermata D in fourths\nabc\n~~~\n\n~~~rust\nx\n~~~\n\n~~~fermata\ndef\n~~~\n";
-        let output = replace(input, Path::new("x.md"), |code, alt| {
+        let input = "# D⟨4⟩\n\n~~~fermata,alt-text:\"D in fourths\"\nabc\n~~~\n\n~~~rust\nx\n~~~\n\n~~~fermata\ndef\n~~~\n";
+        let output = replace(input, Path::new("x.md"), |code, options| {
+            let alt = options.alt_text.as_deref().unwrap_or_default();
             Ok(format!("({alt}) {}", code.trim()))
         })?;
         assert_eq!(
@@ -293,12 +300,28 @@ fn fourths_in_time_and_together() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let path = Path::new("lesson/index.md");
     let lesson = include_str!("../examples/engraving/src/lesson/README.md");
+    let (_, example) = include_str!("../README.md")
+        .split_once("~~~~markdown\n")
+        .context("missing README example")?;
+    let (fence, _) = example
+        .split_once("\n~~~~")
+        .context("missing end of README example")?;
+    assert!(
+        lesson.contains(fence),
+        "README and example book must use the same fence"
+    );
     let html = replace(lesson, path, |s, a| {
         engrave(s, a, dir.path(), path, Renderer::Html, 1)
     })?;
     let epub = replace(lesson, path, |s, a| {
         engrave(s, a, dir.path(), path, Renderer::Epub, 1)
     })?;
+    for output in [&html, &epub] {
+        assert!(output.contains(r"*Three fourths stacked above D\.*"));
+        assert!(
+            output.contains(r"![D4\, G4\, C5 and F5 in ascending fourths\, then together, page 1]")
+        );
+    }
     assert!(
         html.contains("../fermata-media/")
             && html.contains("score.musicxml")

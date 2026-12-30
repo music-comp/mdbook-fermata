@@ -4,6 +4,48 @@ use anyhow::{Context, Result, ensure};
 use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
 use std::path::Path;
 
+/// Reader-facing text belongs to each fence, even when scores share media.
+#[derive(Default)]
+pub(crate) struct FenceOptions {
+    pub(crate) caption: Option<String>,
+    pub(crate) alt_text: Option<String>,
+}
+
+fn parse_options(mut rest: &str) -> Result<FenceOptions> {
+    let mut options = FenceOptions::default();
+    while !rest.is_empty() {
+        let option = rest.strip_prefix(',').context(
+            r#"expected a comma before each option. Replace positional descriptions with fermata,alt-text:"...""#,
+        )?;
+        let (name, value) = option
+            .split_once(':')
+            .context(r#"expected caption:"..." or alt-text:"...""#)?;
+        let name = name.trim();
+        let slot = match name {
+            "caption" => &mut options.caption,
+            "alt-text" => &mut options.alt_text,
+            _ => anyhow::bail!("unknown fence option {name:?}"),
+        };
+        ensure!(slot.is_none(), "duplicate {name} option");
+
+        // Decode one quoted string. Commas inside the value are ordinary text.
+        let value = value.trim_start();
+        let mut strings = serde_json::Deserializer::from_str(value).into_iter::<String>();
+        let text = strings
+            .next()
+            .context("expected a quoted string")?
+            .with_context(|| format!("expected a double-quoted string for {name}"))?;
+        ensure!(!text.trim().is_empty(), "{name} cannot be empty");
+        ensure!(
+            !text.contains(char::is_control),
+            "{name} cannot contain control characters"
+        );
+        *slot = Some(text);
+        rest = value[strings.byte_offset()..].trim_start();
+    }
+    Ok(options)
+}
+
 fn closed_fence(source: &str) -> bool {
     let mut lines = source.lines();
     let Some(open) = lines.next() else {
@@ -28,7 +70,7 @@ fn closed_fence(source: &str) -> bool {
 pub(crate) fn replace(
     markdown: &str,
     path: &Path,
-    mut render: impl FnMut(&str, &str) -> Result<String>,
+    mut render: impl FnMut(&str, &FenceOptions) -> Result<String>,
 ) -> Result<String> {
     let mut events = Parser::new(markdown).into_offset_iter();
     let mut out = String::new();
@@ -43,11 +85,9 @@ pub(crate) fn replace(
         let Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) = event else {
             continue;
         };
-        let mut words = info.split_whitespace();
-        if words.next() != Some("fermata") {
+        if info.split(|c: char| c == ',' || c.is_whitespace()).next() != Some("fermata") {
             continue;
         }
-        let alt = words.collect::<Vec<_>>().join(" ");
         let line = markdown[..span.start]
             .bytes()
             .filter(|b| *b == b'\n')
@@ -59,6 +99,16 @@ pub(crate) fn replace(
             "{}: use a standalone fence outside lists and quotes",
             location()
         );
+        // pulldown-cmark unescapes the info string, including escaped quotes.
+        // Read the original opener so the string decoder sees those escapes.
+        let opener = markdown[span.clone()].lines().next().unwrap_or_default();
+        let suffix = opener
+            .trim_start_matches(['~', '`'])
+            .trim()
+            .strip_prefix("fermata")
+            .context("invalid fence name")
+            .with_context(location)?;
+        let options = parse_options(suffix.trim_start()).with_context(location)?;
         let mut code = String::new();
         let mut end = span.end;
         for (event, pos) in events.by_ref() {
@@ -77,7 +127,7 @@ pub(crate) fn replace(
             location()
         );
         out.push_str(&markdown[cursor..span.start]);
-        out.push_str(&render(&code, &alt).with_context(location)?);
+        out.push_str(&render(&code, &options).with_context(location)?);
         cursor = end;
     }
     out.push_str(&markdown[cursor..]);
@@ -111,6 +161,31 @@ pub(crate) fn html_attribute(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_replace_quoted_options_preserve_literal_punctuation() -> Result<()> {
+        let input = r#"  ~~~fermata, caption: "Listen, then \"play\": D\\G", alt-text: "D & G ♫"
+  music
+  ~~~
+
+~~~fermata-extra,caption:"Unrelated"
+leave alone
+~~~
+"#;
+        let output = replace(input, Path::new("chapter.md"), |_, options| {
+            assert_eq!(
+                options.caption.as_deref(),
+                Some(r#"Listen, then "play": D\G"#)
+            );
+            assert_eq!(options.alt_text.as_deref(), Some("D & G ♫"));
+            Ok("score".into())
+        })?;
+        assert_eq!(
+            output,
+            "  score\n\n~~~fermata-extra,caption:\"Unrelated\"\nleave alone\n~~~\n"
+        );
+        Ok(())
+    }
 
     #[test]
     fn test_closed_fence_requires_matching_complete_delimiter() {

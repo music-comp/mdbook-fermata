@@ -9,7 +9,7 @@ fn render_fixture(score: &str) -> Result<(String, Vec<u8>)> {
     let dir = tempfile::tempdir()?;
     engrave(
         score,
-        "",
+        &FenceOptions::default(),
         dir.path(),
         Path::new("index.md"),
         Renderer::Html,
@@ -269,7 +269,10 @@ fn test_optional_audio_preview_has_wave_frames() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let markdown = engrave(
         "(score (part :piano (measure (note c4 :w))))",
-        "C <& \"quoted\" 'example'",
+        &FenceOptions {
+            alt_text: Some("C <& \"quoted\" 'example'".into()),
+            ..FenceOptions::default()
+        },
         dir.path(),
         Path::new("index.md"),
         Renderer::Html,

@@ -40,7 +40,7 @@ fn chapter(path: &str, content: &str) -> Chapter {
 }
 
 fn fence(score: &str) -> String {
-    format!("~~~fermata Example\n{score}\n~~~\n")
+    format!("~~~fermata,alt-text:\"Example\"\n{score}\n~~~\n")
 }
 
 fn assert_failure(output: &Output, diagnostic: &str) {
@@ -187,7 +187,7 @@ fn test_protocol_rejects_nested_unclosed_and_skipped_forms_before_writes() {
 fn test_protocol_rest_tuplet_and_long_closing_fence() {
     let root = tempfile::tempdir().unwrap();
     fs::create_dir(root.path().join("src")).unwrap();
-    let content = "♫ before\n\n````fermata Rest\n(score (part :piano (measure (rest :w))))\n`````\n\n~~~fermata Triplet\n(score (part :piano (measure (tuplet 3:2 (note c4 :8) (note d4 :8) (note e4 :8)))))\n~~~\n\n♫ after\n";
+    let content = "♫ before\n\n````fermata,alt-text:\"Rest\"\n(score (part :piano (measure (rest :w))))\n`````\n\n~~~fermata,alt-text:\"Triplet\"\n(score (part :piano (measure (tuplet 3:2 (note c4 :8) (note d4 :8) (note e4 :8)))))\n~~~\n\n♫ after\n";
     let output = run(
         &[],
         &input(
@@ -212,7 +212,7 @@ fn test_protocol_labels_escape_markdown_and_distinguish_occurrences() {
     let root = tempfile::tempdir().unwrap();
     fs::create_dir(root.path().join("src")).unwrap();
     let content = format!(
-        "~~~fermata A [B] <tag> & \"quote\" ♫\n{SCORE}\n~~~\n\n~~~fermata Second ♭\n{SCORE}\n~~~\n"
+        "~~~fermata,caption:\"A, [link](url) *music* <tag>\",alt-text:\"A [B] <tag> & \\\"quote\\\" ♫\"\n{SCORE}\n~~~\n\n~~~fermata,alt-text:\"Second ♭\",caption:\"Another example\"\n{SCORE}\n~~~\n"
     );
     let output = run(
         &[],
@@ -238,6 +238,9 @@ fn test_protocol_labels_escape_markdown_and_distinguish_occurrences() {
         }
     }
     assert_eq!((links, images), (4, 2));
+    assert!(text.contains("A, [link](url) *music* <tag>"), "{text}");
+    assert!(text.contains("Another example"), "{text}");
+    assert!(text.contains("Second ♭, page 1"), "{text}");
     assert!(text.contains("A [B] <tag> & \"quote\" ♫"), "{text}");
     assert!(
         text.contains("Example 1:") && text.contains("Example 2:"),
@@ -376,7 +379,7 @@ fn test_lifecycle_audio_renderer_union_and_fresh_failures() {
     let media = root.path().join("src/fermata-media");
     let outputs = serde_json::json!({"html": {}, "epub": {}});
     let content = format!(
-        "~~~fermata A <>& \"quoted\" 'x'\n{SCORE}\n~~~\n\n~~~fermata Second\n{SCORE}\n~~~\n"
+        "~~~fermata,caption:\"Listen\",alt-text:\"A <>& \\\"quoted\\\" 'x'\"\n{SCORE}\n~~~\n\n~~~fermata,alt-text:\"Second\"\n{SCORE}\n~~~\n"
     );
     let html = configured_input(
         root.path(),
@@ -460,7 +463,10 @@ fn test_lifecycle_multipage_shrink_preserves_nested_sentinel() {
         &input(
             root.path(),
             "html",
-            vec![chapter("index.md", &fence(&long))],
+            vec![chapter(
+                "index.md",
+                &format!("~~~fermata,caption:\"Long score\"\n{long}\n~~~\n"),
+            )],
         ),
     );
     assert!(
@@ -474,6 +480,12 @@ fn test_lifecycle_multipage_shrink_preserves_nested_sentinel() {
         .filter(|p| p.extension().is_some_and(|e| e == "png"))
         .count();
     assert!(pages > 1, "expected multiple pages, got {pages}");
+    let book: Book = serde_json::from_slice(&output.stdout).unwrap();
+    let content = &book.chapters().next().unwrap().content;
+    assert_eq!(content.matches("*Long score*").count(), 1);
+    let (music, downloads) = content.split_once("*Long score*").unwrap();
+    assert!(music.contains(&format!("Music example, page {pages}")));
+    assert!(downloads.contains("Example 1: MusicXML"));
     let folder = fs::read_dir(&media)
         .unwrap()
         .map(|e| e.unwrap().path())
@@ -496,4 +508,36 @@ fn test_lifecycle_multipage_shrink_preserves_nested_sentinel() {
     assert_eq!(fs::read(folder.join("sentinel.txt")).unwrap(), b"keep");
     assert!(!folder.join("page-1.png").exists());
     assert_eq!(tree(&media).len(), 5);
+}
+
+#[test]
+fn test_protocol_bad_fence_options_report_location_before_writes() {
+    let root = tempfile::tempdir().unwrap();
+    fs::create_dir(root.path().join("src")).unwrap();
+    for (suffix, expected) in [
+        (" Old description", "alt-text"),
+        (r#",caption:"abc",caption:"def""#, "duplicate"),
+        (r#",alt-text:"abc",alt-text:"def""#, "duplicate"),
+        (r#",title:"abc""#, "unknown"),
+        (r#",caption:"abc" extra"#, "comma"),
+        (r#",caption:"abc","#, "expected"),
+        (r#",caption:"unterminated"#, "quoted"),
+        (",alt-text:123", "quoted"),
+        (r#",alt-text:" ""#, "empty"),
+        (r#",caption:"one\ntwo""#, "control"),
+    ] {
+        let bad = format!("♬\n\n~~~fermata{suffix}\n{SCORE}\n~~~\n");
+        let data = input(
+            root.path(),
+            "html",
+            vec![
+                chapter("first.md", &fence(SCORE)),
+                chapter("lesson/bad.md", &bad),
+            ],
+        );
+        let output = run(&[], &data);
+        assert_failure(&output, "lesson/bad.md:3");
+        assert_failure(&output, expected);
+        assert!(!root.path().join("src/fermata-media").exists());
+    }
 }

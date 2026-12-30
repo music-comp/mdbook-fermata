@@ -7,7 +7,7 @@ Write a score once in a Markdown fence. HTML readers get the engraved pages, Mus
 Try playing D4, G4, C5 and F5 one after the other. Then sound them together. Which note do you find yourself singing over the chord?
 
 ~~~~markdown
-```fermata D4, G4, C5 and F5 in ascending fourths, then together
+```fermata,caption:"Three fourths stacked above D.",alt-text:"D4, G4, C5 and F5 in ascending fourths, then together"
 (score (part :piano
   (measure (time 4 4) (clef :treble)
     (note D4 :q) (note G4 :q) (note C5 :q) (note F5 :q))
@@ -15,9 +15,9 @@ Try playing D4, G4, C5 and F5 one after the other. Then sound them together. Whi
 ```
 ~~~~
 
-![mdBook chapter showing D4, G4, C5 and F5 in ascending fourths and then as a chord, with an audio player and MusicXML and MIDI links.](docs/images/four-notes-three-fourths.png)
+![mdBook chapter showing D4, G4, C5 and F5 in ascending fourths and then as a chord, with the caption “Three fourths stacked above D.”, an audio player and MusicXML and MIDI links.](docs/images/four-notes-three-fourths.png)
 
-The words after `fermata` describe the example for readers who use a screen reader. Give each example a clear description. Put the listening prompt in the surrounding prose.
+The `caption` appears below the score. The `alt-text` describes the notes for readers using a screen reader and labels the audio player.
 
 The score leaves its key open. Fermata 0.3.1 compiles it with `KeyPolicy::ExplicitOnly`, so neither download invents C major. To declare C major explicitly, add `(key c :major)` before the first note.
 
@@ -60,11 +60,18 @@ mdbook build examples/engraving
 
 Open `examples/engraving/book/html/index.html` or the EPUB in `examples/engraving/book/epub/`. The “Four notes, three fourths” chapter shows the example above.
 
-## Scores and descriptions
+## Scores, captions and alt text
 
-Use a standalone fence with a complete score. Leave the fence out of lists and blockquotes. Backticks and tildes both work. A bare `fermata` fence gets the description “Music example”. The plugin numbers downloads within each chapter and uses your description for each image and audio player, even when several examples share a score.
+Use a standalone fence with a complete score. Leave the fence out of lists and blockquotes. Backticks and tildes both work. The plugin numbers downloads within each chapter.
 
-A misspelled part can otherwise turn into an empty score. The plugin checks that Fermata consumed the structural forms at the score, part and measure boundaries. It rejects zero parts and unclosed fences and identifies the chapter and opening line. A measure of rests is valid. Fermata interprets note properties and musical details, so this check won’t catch every spelling mistake. Use explicit forms such as `(time 4 4)` and `(clef :treble)`.
+Start with `fermata` and add either or both options in any order. A bare `fermata` fence also works. Put a comma before each option and enclose its value in double quotes. Commas inside quotes are part of the text. Write `\"` for a literal double quote and `\\` for a backslash.
+
+- `caption` prints plain text once below the last page of the score in HTML and EPUB.
+- `alt-text` describes the music on each page. The plugin adds the page number to each image description. Without `alt-text`, the description defaults to “Music example”.
+
+If you used the prototype, change `fermata D4 held for four beats` to `fermata,alt-text:"D4 held for four beats"`. The old form now stops the build with the chapter and line number.
+
+A misspelled part can turn into an empty score. The plugin checks that Fermata consumed the structural forms at the score, part and measure boundaries. It rejects zero parts and unclosed fences and identifies the chapter and opening line. A measure of rests is valid. Fermata interprets note properties and musical details, so this check won’t catch every spelling mistake. Use explicit forms such as `(time 4 4)` and `(clef :treble)`.
 
 ### What the downloads contain
 
@@ -117,18 +124,6 @@ Run one `mdbook build` at a time per book. The plugin locks its update, but mdBo
 ## Command line
 
 mdBook runs the preprocessor with JSON on standard input. Only the completed book goes to standard output. Diagnostics go to standard error. Run `mdbook-fermata --help` or `mdbook-fermata --version` for standalone information. The `supports` command exits with status 0 for `html` and `epub`, and 1 for other renderer names.
-
-## Integration with Open Tone Harmony
-
-*Open Tone Harmony* uses an EPUB preprocessor to rewrite image paths in its chapters. Run `mdbook-fermata` after that step so the helper leaves the generated score links alone. In the book’s `book.toml`, use this configuration for Fermata.
-
-```toml
-[preprocessor.fermata]
-command = "mdbook-fermata"
-after = ["epub-image-paths"]
-```
-
-The score links are already relative to the chapter that contains the music. If your book doesn’t use `epub-image-paths`, omit the `after` line.
 
 ## Check a source build
 
