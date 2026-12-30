@@ -1,0 +1,18 @@
+# Published-stack slice close
+
+2026.12.30 · Current clarified assignment cc-prompt-iteration01.md plus preserved initial cc-prompt.md. Final candidate 28c8fdfc2e036c0009c77316d265eba4566ae46b comprises oversight MIDI module 5fb1691, CC registry/integration 680bfa6 and test-only split 28c8fdf. Named source scopes and both trailers checked. CC return at /private/tmp/mdbook-fermata-01.nh8iSvu0/cc/slice02-return.md; independent verdict in cdc-verification.md.
+
+| Row | Disposition and actual evidence |
+|---|---|
+| S01 | Done. Exact registry Fermata 0.3.1 and Verovioxide/sys/data 0.4.0, expected published checksums, no git/path/native override. Complete normal tree inspected. Direct plotting/resvg 0.46 remain dev-only; native PNG legitimately uses transitive resvg 0.45.1. |
+| S02 | Done. Source-aware ExplicitOnly compilation emits one XML used by download/toolkit. Separate typed XML tests retain undeclared/C major/A minor/G major, later and per-part state; original absence regression intact. |
+| S03 | Done. Actual MIDI bytes preserve opening/later/per-part declarations, pickup/voice/chord/zero-fifths cases and all non-key performance times/order. EOT may extend for trailing metadata. Modal/accidental/ambiguous timeline limits documented. Root module and CC integration independently reviewed by CDC. |
+| S04 | Done. Real native PNG/MIDI output and separate configured FluidSynth/WAV test pass. Repaired bytes feed download and synthesis; temporary MIDI file only for synthesis. |
+| S05 | Done. Original three tests, exact fourths, triplet XML 320/960 and MIDI attacks 0/40/80 plus next anchor 120 at PPQ 120, actual two-command root/nested HTML/EPUB/OPF image-byte checks pass. Native note-off gate is one tick earlier; no elapsed-time drift. |
+| S06 | Done. Named clean commits, format, 13 regular tests, 1 prerequisite-gated audio test, strict all-target Clippy, examples and source package-list checks pass. No metadata/lifecycle/host claims advanced prematurely. |
+
+Distinct observations retained: initial test import/Clippy complexity/format fixes; initial triplet release expectation corrected after observing the actual native one-tick articulation and preserving the independent next-note anchor. CC's optional test first failed without the required font setting, then passed explicitly configured. CC first archive demo reused a target with a stale compile-time manifest path, wrote its own pre-existing ignored figures and failed archive inspection; unique source/target pairing succeeded. No upstream edit resulted. Optional real audio is ignored in the default suite for explicit external prerequisites and was separately executed, not waived.
+
+CDC independently reproduced exact final archive gates, dependency identities, real book and optional audio. Oversight additionally reproduced Rust 1.88 and a 15-chapter study set covering keys/tracks/pickup/chord/tie/triplet/rest/accidentals/multipage output. Originals in arc01-tests/book/cases.log, min-arc1.log and min-wave.log under the shared scratch root. Interim plugin coverage 85.52% is measured, below the final 95% project gate and remains open work. No floor waiver.
+
+Bubble-up: all formerly separate dependency/native criteria compose in this one slice, justified by the actual native later-key omission. No scope silently dropped. Protocol/structural-drop/media lifecycle/accessibility remain Arc02, packaging/metadata/platform qualification remain Arc03. A fresh non-Git built archive's package list includes generated media despite .gitignore; Arc03 must use explicit allowlisting. No durable supporting artifact created; see retrospective.

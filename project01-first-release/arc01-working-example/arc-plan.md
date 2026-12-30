@@ -1,6 +1,6 @@
 # Arc01 · A working example on releasable dependencies
 
-**Active under the project-wide Autonomous authorization of 2026.12.30.** The [project](../project-plan.md) needs one example that readers can build from clean source and trust musically. Start with the existing lock so a folder migration cannot mask a musical change. Finish with a registry-only graph and the same lesson. [Ledger](ledger.md) · [Assessment](../artifacts/assessment.md)
+**Closed at 28c8fdf after independent composition; current project authority continues into Arc02.** The [project](../project-plan.md) needs one example that readers can build from clean source and trust musically. Start with the existing lock so a folder migration cannot mask a musical change. Finish with a registry-only graph and the same lesson. [Ledger](ledger.md) · [Assessment](../artifacts/assessment.md)
 
 ## Sequence
 
@@ -42,3 +42,5 @@ CDC reviews each returned diff with its executable evidence. An independent revi
 - v1.2 · 2026-12-30 · Activated whole-arc execution, issued Slice01, and recorded released Fermata 0.3.1 as the API adoption input. Historical prototype observations remain unaccepted provenance, not current release evidence.
 
 - v1.3 · 2026-12-30 · Slice01 accepted at 515380c. Consolidated formerly separate steps 2–3 into Slice02 because both releases exist and later MIDI-key fidelity requires coordinated native-byte repair. Preserve all A02/A03 and composition oracles; oversight-only midi.rs authorship is explicit.
+
+- v1.4 · 2026-12-30 · Both slices and all A01–A05 complete at 28c8fdf with independent archive/native/audio and attributed oversight minimum/15-chapter composition. Protocol/media/reader and package/platform/coverage residuals handed onward; no release authority added.
