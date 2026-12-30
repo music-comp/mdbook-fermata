@@ -122,10 +122,11 @@ fn test_midi_keys_preserve_declared_measures() -> Result<()> {
     Ok(())
 }
 
+const PER_PART_SCORE: &str = "(score (part :piano (measure (key g :major) (note g4 :w)) (measure (note g4 :w))) (part :violin (measure (key a :minor) (note a4 :w)) (measure (key c :major) (note c5 :w))) (part :cello (measure (note d3 :w)) (measure (note d3 :w))))";
+
 #[test]
-fn test_xml_and_midi_keys_remain_per_part() -> Result<()> {
-    let score = "(score (part :piano (measure (key g :major) (note g4 :w)) (measure (note g4 :w))) (part :violin (measure (key a :minor) (note a4 :w)) (measure (key c :major) (note c5 :w))) (part :cello (measure (note d3 :w)) (measure (note d3 :w))))";
-    let (xml, bytes) = render_fixture(score)?;
+fn test_xml_keys_remain_per_part() -> Result<()> {
+    let (xml, _) = render_fixture(PER_PART_SCORE)?;
     let parsed = fermata::musicxml::parse(&xml)?;
     let keys = xml_keys(&parsed);
     assert_eq!(
@@ -136,6 +137,12 @@ fn test_xml_and_midi_keys_remain_per_part() -> Result<()> {
             vec![],
         ]
     );
+    Ok(())
+}
+
+#[test]
+fn test_midi_keys_remain_per_part() -> Result<()> {
+    let (_, bytes) = render_fixture(PER_PART_SCORE)?;
     let midi = midly::Smf::parse(&bytes)?;
     let midly::Timing::Metrical(ppq) = midi.header.timing else {
         anyhow::bail!("expected metrical time");
