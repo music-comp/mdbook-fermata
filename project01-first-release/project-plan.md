@@ -10,7 +10,7 @@ related: ["music-comp/fermata", "music-comp/verovioxide", "Open Tone Harmony"]
 
 An author writes one standalone `fermata` fence. A reader sees the engraved pages and a useful description in HTML and EPUB. HTML also supplies the editable MusicXML, MIDI and an optional listening preview. The example must make the same musical claims in all of them.
 
-**The critical fixture is D4, G4, C5, F5, first in sequence and then together.** The author specifies a clef and metre but leaves the key open. A score can look right while telling a DAW that it is in C major. That currently happens with the proposed dependencies.
+**The critical fixture is D4, G4, C5, F5, first in sequence and then together.** The author specifies a clef and metre but leaves the key open. A score can look right while telling a DAW that it is in C major. That was observed with Fermata 0.3.0 defaults; released 0.3.1 supplies the approved opt-in policy. The released renderer also requires a focused later-key MIDI repair, recorded in Arc01.
 
 Read the [assessment and design](artifacts/assessment.md) for the tested combinations, first-release contract and risks. It preserves the evidence behind choices affecting several arcs. [Original OTH audit](artifacts/audit/README.md) is a verbatim historical snapshot from `bf2e2bd`, including both upstream patches. Its old paths and claims belong to that revision.
 
@@ -59,3 +59,5 @@ Historical planning-only workflow at initial creation: CDC + CC, with no impleme
 - v1.0 · 2026-12-30 · Initial roadmap grounded in the unreleased PoC, four dependency combinations and a temporary Cargo example rehearsal. Planning and archival copy only.
 
 - v1.2 · 2026-12-30 · Duncan authorized all three arcs in Autonomous Mode through local 0.1.0 readiness. Source branch and role/writer boundaries recorded; published Fermata 0.3.1 and Verovioxide 0.4.0 replace unresolved release inputs, subject to actual composition checks. Slice01 issued on the original lock. P07 remains post-approval.
+
+- v1.3 · 2026-12-30 · Arc01 Slice01 accepted; its remaining dependency steps consolidate without scope loss around the actual later-key MIDI omission. Primary oversight owns only src/midi.rs for the focused adapter, CC integrates, CDC independently reviews each author. Actual registry APIs confirm Fermata 0.3.1 and Verovioxide/sys/data 0.4.0 unyanked; native composition still requires proof.

@@ -5,8 +5,7 @@
 ## Sequence
 
 1. [Cargo examples](slice01-cargo-examples/slice-plan.md) consolidates the book and plot, retires the wrapper, and removes historical files from source only after verifying their planning copy. The old stack stays pinned. This is usable before the upstream decisions.
-2. **Author key intent and Fermata.** After the policy decision, keep the original absence check and add explicit C major, A minor, G major, later change and two-part controls. Inspect typed XML and per-track MIDI key events as well as pitches and attacks. Separate XML and MIDI assertions so one failure cannot hide the other. Resolve a released Fermata that can meet those requirements. A local candidate can establish feasibility. Never commit workstation paths. If upstream policy is still undecided, hold adoption and continue independent renderer work against Slice01.
-3. **Verovioxide 0.4 and composition.** Recheck the actual release against the tested candidate. Switch the direct dependency when the safe crate and matching sys/data crates resolve from crates.io. Validate PNG, MIDI bytes and optional WAV on the same score. Keep Plotters/resvg development-only. This slice may start from Slice01, but final composition consumes Slice02 as well. Review lockfile and native build changes together, including deployment settings and diagnostics.
+2. [Published stack and key fidelity](slice02-published-stack/slice-plan.md) combines the former separate Fermata adoption and Verovioxide 0.4 qualification steps. Both registry releases now exist, and actual native code omits later MIDI key events despite correct XML. One coherent slice must connect ExplicitOnly, released 0.4 MIDI bytes, an independently authored focused key-event adapter and the full XML/MIDI/PNG/WAV composition. No old criterion is dropped. Primary oversight authors only src/midi.rs with the agreed interface; CC integrates and owns all other source. CDC reviews both actual authors' changes independently. Commit/index handoffs serialize. The original three-step design remains in Git history and the historical proposal below.
 
 ## Proposed Fermata API
 
@@ -41,3 +40,5 @@ CDC reviews each returned diff with its executable evidence. An independent revi
 - v1.0 · 2026-12-30 · Isolated the Cargo migration from the Fermata default-key decision and the registry readiness of Verovioxide.
 
 - v1.2 · 2026-12-30 · Activated whole-arc execution, issued Slice01, and recorded released Fermata 0.3.1 as the API adoption input. Historical prototype observations remain unaccepted provenance, not current release evidence.
+
+- v1.3 · 2026-12-30 · Slice01 accepted at 515380c. Consolidated formerly separate steps 2–3 into Slice02 because both releases exist and later MIDI-key fidelity requires coordinated native-byte repair. Preserve all A02/A03 and composition oracles; oversight-only midi.rs authorship is explicit.
